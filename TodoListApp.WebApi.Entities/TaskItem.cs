@@ -13,7 +13,7 @@ public class TaskItem : BaseEntity
 
     public string? Description { get; set; }
 
-    public TaskStatus Status { get; set; }
+    public string? Status { get; set; }
 
     public DateTime? DueDate { get; set; }
 
@@ -29,11 +29,4 @@ public class TaskItem : BaseEntity
     public ICollection<Tag>? Tags { get; set; }
 
     public ICollection<Comment>? Comments { get; set; }
-}
-
-public enum TaskStatus
-{
-    NotStarted = 1,
-    InProgress = 2,
-    Completed = 3,
 }

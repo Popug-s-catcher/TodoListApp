@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TodoListApp.WebApi.Entities\TodoListApp.WebApi.Entities.csproj" />
+    <ProjectReference Include="..\TodoListApp.WebApi.Models\TodoListApp.WebApi.Models.csproj" />
   </ItemGroup>
 
 </Project>
