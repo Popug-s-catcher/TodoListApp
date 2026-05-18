@@ -7,7 +7,7 @@ builder.Services.AddDbContext<TodoListDbContext>(opts =>
 {
     _ = opts.UseSqlServer(
     builder.Configuration["ConnectionStrings:TodoListConnectionSQLServer"]
-    ?? "Server=(localdb)\\MSSQLLocalDB;Database=TodoList;MultipleActiveResultSets=true");
+    ?? "Server=(localdb)\\MSSQLLocalDB;Database=TodoListDb;MultipleActiveResultSets=true");
 });
 
 builder.Services.AddControllers();
