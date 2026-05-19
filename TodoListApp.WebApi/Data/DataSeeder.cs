@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.WebApi.Entities;
 
-namespace TodoListApp.WebApi.Services;
+namespace TodoListApp.WebApi.Data;
 
 public class DataSeeder(TodoListDbContext db)
 {

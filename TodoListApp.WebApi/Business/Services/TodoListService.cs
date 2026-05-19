@@ -1,0 +1,61 @@
+using Mapster;
+using TodoListApp.WebApi.Business.Interfaces;
+using TodoListApp.WebApi.Data.Interfaces;
+using TodoListApp.WebApi.Dto;
+using TodoListApp.WebApi.Entities;
+
+namespace TodoListApp.WebApi.Business.Services;
+
+public class TodoListService(IUnitOfWork unitOfWork)
+    : ITodoListService
+{
+    private readonly IUnitOfWork unitOfWork = unitOfWork;
+
+    public async Task<IEnumerable<TodoListDto>> GetAllAsync()
+    {
+        var todoLists = await this.unitOfWork.TodoListRepository.GetAllAsync();
+        return todoLists.Adapt<IEnumerable<TodoListDto>>();
+    }
+
+    public async Task<TodoListDto> GetByIdAsync(int id)
+    {
+        var todoList = await this.unitOfWork.TodoListRepository.GetByIdAsync(id);
+        return todoList!.Adapt<TodoListDto>();
+    }
+
+    public async Task<TodoListDto> AddAsync(TodoListDto model)
+    {
+        //ValidateTodoListDto(model);
+
+        var todoListEntity = model.Adapt<TodoList>();
+        await this.unitOfWork.TodoListRepository.AddAsync(todoListEntity);
+        await this.unitOfWork.SaveAsync();
+
+        // checking the appending
+        var todoListCheck = await this.unitOfWork.TodoListRepository.GetByIdAsync(todoListEntity.Id);
+        return todoListCheck!.Adapt<TodoListDto>();
+    }
+
+    public async Task UpdateAsync(TodoListDto model)
+    {
+        //ValidateTodoListDto(model);
+
+        var todoListEntity = model.Adapt<TodoList>();
+        this.unitOfWork.TodoListRepository.Update(todoListEntity);
+        await this.unitOfWork.SaveAsync();
+    }
+
+    public async Task DeleteAsync(int modelId)
+    {
+        await this.unitOfWork.TodoListRepository.DeleteByIdAsync(modelId);
+        await this.unitOfWork.SaveAsync();
+    }
+}
+
+// Might be useful later
+public enum TaskStatus
+{
+    NotStarted = 1,
+    InProgress = 2,
+    Completed = 3,
+}

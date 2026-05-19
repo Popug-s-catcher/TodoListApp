@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using TodoListApp.WebApi.Data.Interfaces;
 using TodoListApp.WebApi.Entities;
-using TodoListApp.WebApi.Interfaces;
 
-namespace TodoListApp.WebApi.Services;
+namespace TodoListApp.WebApi.Data.Repositories;
 
-public class TodoListDatabaseService(TodoListDbContext context)
-    : ITodoListDatabaseService
+public class TodoListRepository(TodoListDbContext context)
+    : ITodoListRepository
 {
     private readonly TodoListDbContext context = context;
 
@@ -27,10 +27,9 @@ public class TodoListDatabaseService(TodoListDbContext context)
         await this.context.SaveChangesAsync();
     }
 
-    public async Task DeleteAsync(TodoList entity)
+    public void Delete(TodoList entity)
     {
         this.context.TodoLists.Remove(entity);
-        await this.context.SaveChangesAsync();
     }
 
     public async Task DeleteByIdAsync(int id)
@@ -39,24 +38,15 @@ public class TodoListDatabaseService(TodoListDbContext context)
 
         if (entity != null)
         {
-            await this.DeleteAsync(entity);
+            this.Delete(entity);
         }
     }
 
-    public async Task UpdateAsync(TodoList entity)
+    public void Update(TodoList entity)
     {
         if (entity != null)
         {
             this.context.Entry(entity).State = EntityState.Modified;
-            await this.context.SaveChangesAsync();
         }
     }
-}
-
-// Might be useful later
-public enum TaskStatus
-{
-    NotStarted = 1,
-    InProgress = 2,
-    Completed = 3,
 }

@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Mapster" Version="10.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -25,8 +26,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\TodoListApp.WebApi.Elements\TodoListApp.WebApi.Dto.csproj" />
     <ProjectReference Include="..\TodoListApp.WebApi.Entities\TodoListApp.WebApi.Entities.csproj" />
-    <ProjectReference Include="..\TodoListApp.WebApi.Models\TodoListApp.WebApi.Models.csproj" />
+    <ProjectReference Include="..\TodoListApp.WebApi.WebApiModels\TodoListApp.WebApi.WebApiModels.csproj" />
   </ItemGroup>
 
 </Project>

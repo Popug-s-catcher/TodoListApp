@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
-using TodoListApp.WebApi.Interfaces;
-using TodoListApp.WebApi.Services;
+using TodoListApp.WebApi.Business.Interfaces;
+using TodoListApp.WebApi.Business.Services;
+using TodoListApp.WebApi.Data;
+using TodoListApp.WebApi.Data.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddControllers();
 
 builder.Services.AddDbContext<TodoListDbContext>(opts =>
 {
@@ -14,7 +14,14 @@ builder.Services.AddDbContext<TodoListDbContext>(opts =>
 });
 
 builder.Services.AddScoped<DataSeeder>();
-builder.Services.AddScoped<ITodoListDatabaseService, TodoListDatabaseService>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+// Mapper
+builder.Services.AddSingleton<WebApiMappingConfig>();
+
+builder.Services.AddScoped<ITodoListService, TodoListService>();
+
+builder.Services.AddControllers();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

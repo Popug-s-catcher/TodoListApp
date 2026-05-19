@@ -1,8 +1,8 @@
 using TodoListApp.WebApi.Entities;
 
-namespace TodoListApp.WebApi.Interfaces;
+namespace TodoListApp.WebApi.Data.Interfaces;
 
-public interface IService<TEntity>
+public interface IRepository<TEntity>
     where TEntity : BaseEntity
 {
     Task<IEnumerable<TEntity>> GetAllAsync();
@@ -11,9 +11,9 @@ public interface IService<TEntity>
 
     Task AddAsync(TEntity entity);
 
-    Task DeleteAsync(TEntity entity);
+    void Delete(TEntity entity);
 
     Task DeleteByIdAsync(int id);
 
-    Task UpdateAsync(TEntity entity);
+    void Update(TEntity entity);
 }

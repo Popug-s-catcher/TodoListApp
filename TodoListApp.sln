@@ -17,7 +17,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TodoListApp.WebApi", "TodoL
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TodoListApp.WebApp", "TodoListApp.WebApp\TodoListApp.WebApp.csproj", "{B71B78BD-F5AA-49DC-9B10-78722D65FFA4}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TodoListApp.WebApi.Elements", "TodoListApp.WebApi.Elements\TodoListApp.WebApi.Elements.csproj", "{B51936B8-97A6-465F-B46C-391392A51518}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TodoListApp.WebApi.Dto", "TodoListApp.WebApi.Elements\TodoListApp.WebApi.Dto.csproj", "{B51936B8-97A6-465F-B46C-391392A51518}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TodoListApp.WebApi.Entities", "TodoListApp.WebApi.Entities\TodoListApp.WebApi.Entities.csproj", "{794A67D8-2C38-4B55-A7F0-0843A7700667}"
 EndProject
