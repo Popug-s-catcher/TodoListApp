@@ -25,7 +25,7 @@ public class TodoListService(IUnitOfWork unitOfWork)
 
     public async Task<TodoListDto> AddAsync(TodoListDto model)
     {
-        //ValidateTodoListDto(model);
+        ValidateTodoListDto(model);
 
         var todoListEntity = model.Adapt<TodoList>();
         await this.unitOfWork.TodoListRepository.AddAsync(todoListEntity);
@@ -38,7 +38,7 @@ public class TodoListService(IUnitOfWork unitOfWork)
 
     public async Task UpdateAsync(TodoListDto model)
     {
-        //ValidateTodoListDto(model);
+        ValidateTodoListDto(model);
 
         var todoListEntity = model.Adapt<TodoList>();
         this.unitOfWork.TodoListRepository.Update(todoListEntity);
@@ -49,6 +49,16 @@ public class TodoListService(IUnitOfWork unitOfWork)
     {
         await this.unitOfWork.TodoListRepository.DeleteByIdAsync(modelId);
         await this.unitOfWork.SaveAsync();
+    }
+
+    private static void ValidateTodoListDto(TodoListDto model)
+    {
+        if (model == null
+            || string.IsNullOrWhiteSpace(model.Title)
+            || string.IsNullOrWhiteSpace(model.Description))
+        {
+            throw new ArgumentNullException(nameof(model), "Title or description are required.");
+        }
     }
 }
 

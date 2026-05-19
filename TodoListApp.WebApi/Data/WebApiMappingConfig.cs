@@ -1,6 +1,7 @@
 using Mapster;
 using TodoListApp.WebApi.Dto;
 using TodoListApp.WebApi.Entities;
+using TodoListApp.WebApi.WebApiModels;
 
 namespace TodoListApp.WebApi.Data;
 
@@ -8,7 +9,7 @@ public class WebApiMappingConfig
 {
     public WebApiMappingConfig()
     {
-        // Entity <--> DTO conversion
+        // Entity <--> DTO
         TypeAdapterConfig<User, UserDto>.NewConfig()
             .Map(dest => dest.SharedListsIds, src => src.SharedLists!.Select(sl => sl.Id).ToList())
             .Map(dest => dest.AssignedTasksIds, src => src.AssignedTasks!.Select(at => at.Id).ToList())
@@ -48,5 +49,21 @@ public class WebApiMappingConfig
 
         TypeAdapterConfig<TagDto, Tag>.NewConfig()
             .Ignore(dest => dest.RelatedTasks!);
+
+        // DTO <-> WebApiModel
+        TypeAdapterConfig<UserDto, UserWebApiModel>.NewConfig();
+        TypeAdapterConfig<UserWebApiModel, UserDto>.NewConfig();
+
+        TypeAdapterConfig<TodoListDto, TodoListWebApiModel>.NewConfig();
+        TypeAdapterConfig<TodoListWebApiModel, TodoListDto>.NewConfig();
+
+        TypeAdapterConfig<TaskItemDto, TaskItemWebApiModel>.NewConfig();
+        TypeAdapterConfig<TaskItemWebApiModel, TaskItemDto>.NewConfig();
+
+        TypeAdapterConfig<CommentDto, CommentWebApiModel>.NewConfig();
+        TypeAdapterConfig<CommentWebApiModel, CommentDto>.NewConfig();
+
+        TypeAdapterConfig<TagDto, TagWebApiModel>.NewConfig();
+        TypeAdapterConfig<TagWebApiModel, TagDto>.NewConfig();
     }
 }
