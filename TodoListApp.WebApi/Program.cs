@@ -13,6 +13,7 @@ builder.Services.AddDbContext<TodoListDbContext>(opts =>
     ?? "Server=(localdb)\\MSSQLLocalDB;Database=TodoListDb;MultipleActiveResultSets=true");
 });
 
+builder.Services.AddScoped<DataSeeder>();
 builder.Services.AddScoped<ITodoListDatabaseService, TodoListDatabaseService>();
 
 builder.Services.AddEndpointsApiExplorer();
@@ -27,8 +28,14 @@ if (app.Environment.IsDevelopment())
     _ = app.UseSwaggerUI();
 }
 
-// app.UseHttpsRedirection();
-// app.UseAuthorization();
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    var seeder = services.GetRequiredService<DataSeeder>();
+
+    // Run the seeding logic
+    await seeder.SeedAsync();
+}
 
 app.MapControllers();
 

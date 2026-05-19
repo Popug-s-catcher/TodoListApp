@@ -8,7 +8,7 @@ public class User : BaseEntity
 
     public string Login { get; set; } = null!;
 
-    public ICollection<User>? SharedLists { get; set; }
+    public ICollection<TodoList>? SharedLists { get; set; }
 
     public ICollection<TaskItem>? AssignedTasks { get; set; }
 
