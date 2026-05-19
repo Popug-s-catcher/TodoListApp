@@ -8,7 +8,7 @@ builder.Services.AddControllers();
 
 builder.Services.AddDbContext<TodoListDbContext>(opts =>
 {
-    _ = opts.UseSqlServer(
+    opts.UseSqlServer(
     builder.Configuration["ConnectionStrings:TodoListConnectionSQLServer"]
     ?? "Server=(localdb)\\MSSQLLocalDB;Database=TodoListDb;MultipleActiveResultSets=true");
 });
@@ -24,8 +24,8 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    _ = app.UseSwagger();
-    _ = app.UseSwaggerUI();
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 
 using (var scope = app.Services.CreateScope())

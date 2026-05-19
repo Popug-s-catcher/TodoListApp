@@ -23,12 +23,14 @@ public class TodoListDatabaseService(TodoListDbContext context)
 
     public async Task AddAsync(TodoList entity)
     {
-        _ = await this.context.TodoLists.AddAsync(entity);
+        await this.context.TodoLists.AddAsync(entity);
+        await this.context.SaveChangesAsync();
     }
 
-    public void Delete(TodoList entity)
+    public async Task DeleteAsync(TodoList entity)
     {
-        _ = this.context.TodoLists.Remove(entity);
+        this.context.TodoLists.Remove(entity);
+        await this.context.SaveChangesAsync();
     }
 
     public async Task DeleteByIdAsync(int id)
@@ -37,15 +39,16 @@ public class TodoListDatabaseService(TodoListDbContext context)
 
         if (entity != null)
         {
-            this.Delete(entity);
+            await this.DeleteAsync(entity);
         }
     }
 
-    public void Update(TodoList entity)
+    public async Task UpdateAsync(TodoList entity)
     {
         if (entity != null)
         {
             this.context.Entry(entity).State = EntityState.Modified;
+            await this.context.SaveChangesAsync();
         }
     }
 }

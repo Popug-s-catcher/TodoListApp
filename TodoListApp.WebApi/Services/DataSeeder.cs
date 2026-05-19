@@ -24,7 +24,7 @@ public class DataSeeder(TodoListDbContext db)
                 new User { Name = "Bob", Surname = "Johnson", Login = "bob.johnson" },
             };
             await db.Users.AddRangeAsync(users);
-            _ = await db.SaveChangesAsync();
+            await db.SaveChangesAsync();
 
             // TodoLists
             var todoLists = new[]
@@ -34,7 +34,7 @@ public class DataSeeder(TodoListDbContext db)
                 new TodoList { Title = "Shopping", Description = "Shopping list", OwnerId = users[0].Id },
             };
             await db.TodoLists.AddRangeAsync(todoLists);
-            _ = await db.SaveChangesAsync();
+            await db.SaveChangesAsync();
 
             // Tags
             var tags = new[]
@@ -44,7 +44,7 @@ public class DataSeeder(TodoListDbContext db)
                 new Tag { Name = "Low Priority" },
             };
             await db.Tags.AddRangeAsync(tags);
-            _ = await db.SaveChangesAsync();
+            await db.SaveChangesAsync();
 
             // TaskItems
             var tasks = new[]
@@ -81,7 +81,7 @@ public class DataSeeder(TodoListDbContext db)
                 },
             };
             await db.TaskItems.AddRangeAsync(tasks);
-            _ = await db.SaveChangesAsync();
+            await db.SaveChangesAsync();
 
             // Comments
             var comments = new[]
@@ -110,7 +110,7 @@ public class DataSeeder(TodoListDbContext db)
             };
 
             await db.Comments.AddRangeAsync(comments);
-            _ = await db.SaveChangesAsync();
+            await db.SaveChangesAsync();
         }
     }
 }
