@@ -4,7 +4,11 @@ using TodoListApp.WebApi.Business.Services;
 using TodoListApp.WebApi.Data;
 using TodoListApp.WebApi.Data.Interfaces;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    WebRootPath = "wwwto-do-list-back",
+});
 
 builder.Services.AddDbContext<TodoListDbContext>(opts =>
 {

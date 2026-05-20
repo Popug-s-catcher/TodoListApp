@@ -1,4 +1,4 @@
-namespace TodoListApp.WebApi.WebApiModels;
+namespace TodoListApp.WebApp.WebApiModels;
 
 public class CommentWebApiModel : BaseWebApiModel
 {

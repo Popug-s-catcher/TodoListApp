@@ -1,7 +1,7 @@
 using Mapster;
 using TodoListApp.WebApi.Dto;
 using TodoListApp.WebApi.Entities;
-using TodoListApp.WebApi.WebApiModels;
+using TodoListApp.WebApp.WebApiModels;
 
 namespace TodoListApp.WebApi.Data;
 

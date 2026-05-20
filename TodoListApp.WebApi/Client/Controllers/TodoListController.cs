@@ -2,7 +2,7 @@ using Mapster;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.WebApi.Business.Interfaces;
 using TodoListApp.WebApi.Dto;
-using TodoListApp.WebApi.WebApiModels;
+using TodoListApp.WebApp.WebApiModels;
 
 namespace TodoListApp.WebApi.Client.Controllers;
 

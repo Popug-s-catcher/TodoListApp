@@ -1,7 +1,29 @@
-var builder = WebApplication.CreateBuilder(args);
+using TodoListApp.WebApp.Services;
+using TodoListApp.WebApp.Services.Implementations;
+using TodoListApp.WebApp.Services.Interfaces;
+
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    WebRootPath = "wwwto-do-list-front",
+});
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddHttpClient("TodoApi", client =>
+{
+    // Specify for development/production
+    client.BaseAddress = new Uri(
+        uriString: builder.Configuration["ApiSettings:BaseUrl"]
+        !);
+    client.DefaultRequestHeaders.Add("Accept", "application/json");
+});
+
+// Mapper
+builder.Services.AddSingleton<WebAppMappingConfig>();
+
+builder.Services.AddScoped<ITodoListApiService, TodoListApiService>();
 
 var app = builder.Build();
 
@@ -9,8 +31,12 @@ var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
+}
+
+if (app.Environment.IsProduction())
+{
+    app.UseExceptionHandler("/Error");
 }
 
 app.UseHttpsRedirection();
@@ -24,4 +50,6 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
-app.Run();
+app.MapDefaultControllerRoute();
+
+await app.RunAsync();

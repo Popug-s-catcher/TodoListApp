@@ -28,7 +28,7 @@
   <ItemGroup>
     <ProjectReference Include="..\TodoListApp.WebApi.Elements\TodoListApp.WebApi.Dto.csproj" />
     <ProjectReference Include="..\TodoListApp.WebApi.Entities\TodoListApp.WebApi.Entities.csproj" />
-    <ProjectReference Include="..\TodoListApp.WebApi.WebApiModels\TodoListApp.WebApi.WebApiModels.csproj" />
+    <ProjectReference Include="..\TodoListApp.WebApi.WebApiModels\TodoListApp.WebApp.WebApiModels.csproj" />
   </ItemGroup>
 
 </Project>

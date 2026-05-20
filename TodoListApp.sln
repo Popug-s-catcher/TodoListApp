@@ -21,9 +21,9 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TodoListApp.WebApi.Dto", "T
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TodoListApp.WebApi.Entities", "TodoListApp.WebApi.Entities\TodoListApp.WebApi.Entities.csproj", "{794A67D8-2C38-4B55-A7F0-0843A7700667}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TodoListApp.WebApi.Models", "TodoListApp.WebApi.Models\TodoListApp.WebApi.Models.csproj", "{82294EC5-73D3-46DB-93CF-7C2C3E908E80}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TodoListApp.WebApp.ViewModels", "TodoListApp.WebApi.Models\TodoListApp.WebApp.ViewModels.csproj", "{82294EC5-73D3-46DB-93CF-7C2C3E908E80}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TodoListApp.WebApi.WebApiModels", "TodoListApp.WebApi.WebApiModels\TodoListApp.WebApi.WebApiModels.csproj", "{69E9ECB5-8B23-46BF-84FC-20E79F07042B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TodoListApp.WebApp.WebApiModels", "TodoListApp.WebApi.WebApiModels\TodoListApp.WebApp.WebApiModels.csproj", "{69E9ECB5-8B23-46BF-84FC-20E79F07042B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
