@@ -1,6 +1,6 @@
 namespace TodoListApp.WebApp.ViewModels;
 
-public class CommentModel : BaseModel
+public class CommentViewModel : BaseViewModel
 {
     public int TaskItemId { get; set; }
 

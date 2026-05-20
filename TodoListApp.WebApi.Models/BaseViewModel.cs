@@ -1,13 +1,13 @@
 namespace TodoListApp.WebApp.ViewModels;
 
-public class BaseModel
+public class BaseViewModel
 {
-    protected BaseModel()
+    protected BaseViewModel()
     {
         this.Id = 0;
     }
 
-    protected BaseModel(int id)
+    protected BaseViewModel(int id)
     {
         this.Id = id;
     }

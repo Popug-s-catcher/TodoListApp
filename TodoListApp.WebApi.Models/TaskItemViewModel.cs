@@ -1,6 +1,6 @@
 namespace TodoListApp.WebApp.ViewModels;
 
-public class TaskItemModel : BaseModel
+public class TaskItemViewModel : BaseViewModel
 {
     public int TodoListId { get; set; }
 

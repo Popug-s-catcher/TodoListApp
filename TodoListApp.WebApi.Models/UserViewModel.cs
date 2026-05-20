@@ -1,6 +1,6 @@
 namespace TodoListApp.WebApp.ViewModels;
 
-public class UserModel : BaseModel
+public class UserViewModel : BaseViewModel
 {
     public string Name { get; set; } = null!;
 
