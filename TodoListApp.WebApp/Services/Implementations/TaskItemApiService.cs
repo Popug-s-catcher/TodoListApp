@@ -1,6 +1,8 @@
+using System.Net;
 using Mapster;
 using TodoListApp.WebApi.Dto;
 using TodoListApp.WebApp.Services.Interfaces;
+using TodoListApp.WebApp.Services.Validation;
 using TodoListApp.WebApp.WebApiModels;
 
 namespace TodoListApp.WebApp.Services.Implementations;
@@ -10,48 +12,147 @@ public class TaskItemApiService(IHttpClientFactory factory)
 {
     private readonly HttpClient httpClient = factory.CreateClient("TodoApi");
 
-    // TODO resolve the logger and error handling
     public async Task<IEnumerable<TaskItemDto>> GetAllAsync()
     {
-        var taskItems = await this.httpClient.GetFromJsonAsync<TaskItemWebApiModel>("api/taskitem");
-        return taskItems!.Adapt<IEnumerable<TaskItemDto>>();
+        try
+        {
+            var taskItems = await this.httpClient.GetFromJsonAsync<TaskItemWebApiModel>("api/taskitem");
+            return taskItems!.Adapt<IEnumerable<TaskItemDto>>();
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new TodoListApiException("Failed to retrieve tasks from the API.", (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
+        }
+        catch (TaskCanceledException ex)
+        {
+            throw new TodoListApiException("The request to retrieve tasks was canceled or timed out.", 408, ex);
+        }
+        catch (Exception ex)
+        {
+            throw new TodoListApiException("An unexpected error occurred while retrieving tasks.", 500, ex);
+        }
     }
 
     public async Task<TaskItemDto> GetByIdAsync(int id)
     {
-        var taskItem = await this.httpClient.GetFromJsonAsync<TaskItemWebApiModel>($"api/taskitem/{id}");
-        return taskItem!.Adapt<TaskItemDto>();
+        try
+        {
+            var taskItem = await this.httpClient.GetFromJsonAsync<TaskItemWebApiModel>($"api/taskitem/{id}");
+            return taskItem!.Adapt<TaskItemDto>();
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new TodoListApiException("Failed to retrieve tasks from the API.", (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
+        }
+        catch (TaskCanceledException ex)
+        {
+            throw new TodoListApiException("The request to retrieve tasks was canceled or timed out.", 408, ex);
+        }
+        catch (Exception ex)
+        {
+            throw new TodoListApiException("An unexpected error occurred while retrieving tasks.", 500, ex);
+        }
+    }
+
+    public async Task<TaskItemDto> GetByIdDetailedAsync(int id)
+    {
+        try
+        {
+            var taskItem = await this.httpClient.GetFromJsonAsync<TaskItemWebApiModel>($"api/taskitem/detailed/{id}");
+            return taskItem == null ? throw new TodoListApiException($"Tasks with id {id} not found.", 404) : taskItem.Adapt<TaskItemDto>();
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new TodoListApiException($"Failed to retrieve to-do list {id}.", (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
+        }
+        catch (TaskCanceledException ex)
+        {
+            throw new TodoListApiException($"Request for to-do list {id} timed out.", 408, ex);
+        }
+        catch (Exception ex)
+        {
+            throw new TodoListApiException($"Unexpected error while fetching to-do list {id}.", 500, ex);
+        }
     }
 
     public async Task<TaskItemDto> AddAsync(TaskItemDto model)
     {
-        ValidateTodoListDto(model);
+        ValidateTaskItemDto(model);
 
-        var taskItemWebApiModel = model.Adapt<TodoListWebApiModel>();
-        var responseTaskItem = await this.httpClient.PostAsJsonAsync("api/taskitem", taskItemWebApiModel);
+        try
+        {
+            var taskItemWebApiModel = model.Adapt<TaskItemWebApiModel>();
+            var response = await this.httpClient.PostAsJsonAsync("api/taskitem", taskItemWebApiModel);
+            response.EnsureSuccessStatusCode();
 
-        // checking the appending
-        return responseTaskItem!.Adapt<TaskItemDto>();
+            // checking the appending
+            var createdTaskItem = await response.Content.ReadFromJsonAsync<TaskItemWebApiModel>();
+
+            return createdTaskItem == null
+                ? throw new TodoListApiException("API returned empty response after creation.", 500)
+                : createdTaskItem.Adapt<TaskItemDto>();
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new TodoListApiException("Failed to create task.", (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
+        }
+        catch (TaskCanceledException ex)
+        {
+            throw new TodoListApiException("Create request timed out.", 408, ex);
+        }
+        catch (Exception ex)
+        {
+            throw new TodoListApiException("Unexpected error while creating task.", 500, ex);
+        }
     }
 
     public async Task UpdateAsync(int id, TaskItemDto model)
     {
-        ValidateTodoListDto(model);
+        ValidateTaskItemDto(model);
 
-        var todoListWebApiModel = model.Adapt<TodoListWebApiModel>();
-        await this.httpClient.PutAsJsonAsync($"api/taskitem/{id}", todoListWebApiModel);
+        try
+        {
+            var taskItemWebApiModel = model.Adapt<TaskItemWebApiModel>();
+            await this.httpClient.PutAsJsonAsync($"api/taskitem/{id}", taskItemWebApiModel);
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new TodoListApiException($"Failed to update task {id}.", (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
+        }
+        catch (TaskCanceledException ex)
+        {
+            throw new TodoListApiException($"Update request for task {id} timed out.", 408, ex);
+        }
+        catch (Exception ex)
+        {
+            throw new TodoListApiException($"Unexpected error while updating task {id}.", 500, ex);
+        }
     }
 
     public async Task DeleteAsync(int id)
     {
-        await this.httpClient.DeleteAsync($"api/taskitem/{id}");
+        try
+        {
+            await this.httpClient.DeleteAsync($"api/taskitem/{id}");
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new TodoListApiException($"Failed to delete task {id}.", (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
+        }
+        catch (TaskCanceledException ex)
+        {
+            throw new TodoListApiException($"Delete request for task {id} timed out.", 408, ex);
+        }
+        catch (Exception ex)
+        {
+            throw new TodoListApiException($"Unexpected error while deleting task {id}.", 500, ex);
+        }
     }
 
-    private static void ValidateTodoListDto(TaskItemDto model)
+    private static void ValidateTaskItemDto(TaskItemDto model)
     {
         if (model == null
-            || string.IsNullOrWhiteSpace(model.Title)
-            || string.IsNullOrWhiteSpace(model.Description))
+            || string.IsNullOrWhiteSpace(model.Title))
         {
             throw new ArgumentNullException(nameof(model), "Title or description are required.");
         }

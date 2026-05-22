@@ -8,6 +8,12 @@
 <p class="lead">@Model.Description</p>
 
 <h3>Tasks</h3>
+<div class="mb-3">
+	<a href="@Url.Action("Create", "TaskItem", new { todoListId = Model.Id, assignedUserId = Model.OwnerId })" class="btn btn-success">
+		<i class="fas fa-plus"></i> Create New Task
+	</a>
+</div>
+
 @if (!Model.Tasks!.Any())
 {
 	<p>No tasks for this to-do list.</p>
@@ -17,10 +23,16 @@ else
 	<ul class="list-group">
 		@foreach (var task in Model.Tasks!)
 		{
-			<li class="list-group-item">
-				<strong>@task.Title</strong> - @task.Status
-				<br />
-				<small>Deadline: @task.DueDate.ToString()</small>
+			bool isOverdue = task.DueDate.HasValue &&
+							 task.DueDate.Value < DateTime.Now &&
+							 task.Status != "Completed";
+
+			<li class="list-group-item @(isOverdue ? "list-group-item-warning" : "")">
+				<a href="@Url.Action("Details", "TaskItem", new { id = task.Id })" class="text-decoration-none">
+					<strong>@task.Title</strong> - @task.Status
+					<br />
+					<small>Deadline: @task.DueDate.ToString()</small>
+				</a>
 			</li>
 		}
 	</ul>

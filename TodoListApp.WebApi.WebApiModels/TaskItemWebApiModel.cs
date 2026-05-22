@@ -14,6 +14,8 @@ public class TaskItemWebApiModel : BaseWebApiModel
 
     public int AssignedUserId { get; set; }
 
+    public UserWebApiModel? AssignedUser { get; set; }
+
     public DateTime CreatedAt { get; set; }
 
     public DateTime? UpdatedAt { get; set; }

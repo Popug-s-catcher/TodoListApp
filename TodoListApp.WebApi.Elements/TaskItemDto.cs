@@ -14,6 +14,8 @@ public class TaskItemDto : Base
 
     public int AssignedUserId { get; set; }
 
+    public UserDto? AssignedUser { get; set; }
+
     public DateTime CreatedAt { get; set; }
 
     public DateTime? UpdatedAt { get; set; }

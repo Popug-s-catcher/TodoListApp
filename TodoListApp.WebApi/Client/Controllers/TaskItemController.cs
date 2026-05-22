@@ -53,15 +53,15 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemSer
     [Route("detailed/{id:int}")]
     public async Task<ActionResult<TaskItemWebApiModel>> GetByIdDetailedAsync(int id)
     {
-        var tasksDto = await this.taskItemService.GetByIdDetailedAsync(id);
+        var taskDto = await this.taskItemService.GetByIdDetailedAsync(id);
 
-        if (tasksDto == null)
+        if (taskDto == null)
         {
             this.logger.LogWarning("No tasks with id:{ID} were found :(", id);
             return this.NotFound();
         }
 
-        var tasksWebApi = tasksDto.Adapt<TaskItemWebApiModel>();
+        var tasksWebApi = taskDto.Adapt<TaskItemWebApiModel>();
 
         this.logger.LogInformation("An instance of task with id:{Id} was found", tasksWebApi.Id);
         return this.Ok(tasksWebApi);
@@ -72,8 +72,8 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemSer
     {
         try
         {
-            var tasksDto = model.Adapt<TaskItemDto>();
-            var listRespose = await this.taskItemService.AddAsync(tasksDto);
+            var taskDto = model.Adapt<TaskItemDto>();
+            var listRespose = await this.taskItemService.AddAsync(taskDto);
 
             this.logger.LogDebug("Successfully appended new task with an id:{Id}", listRespose.Id);
             return this.Created("/api/todolist", listRespose);
@@ -95,10 +95,10 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemSer
 
         try
         {
-            var tasksDto = model.Adapt<TaskItemDto>();
-            await this.taskItemService.UpdateAsync(tasksDto);
+            var taskDto = model.Adapt<TaskItemDto>();
+            await this.taskItemService.UpdateAsync(taskDto);
 
-            this.logger.LogDebug("Task with an id:{Id} was updated", tasksDto.Id);
+            this.logger.LogDebug("Task with an id:{Id} was updated", taskDto.Id);
             return this.NoContent();
         }
         catch (Exception ex)

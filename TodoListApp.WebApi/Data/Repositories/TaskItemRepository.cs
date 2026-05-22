@@ -24,6 +24,7 @@ public class TaskItemRepository(TodoListDbContext context)
     public async Task<TaskItem?> GetByIdDetailedAsync(int id)
     {
         return await this.context.TaskItems
+                .Include(t => t.AssignedUser)
                 .Include(t => t.Tags)
                 .Include(t => t.Comments)
                 .FirstOrDefaultAsync(p => p.Id == id);

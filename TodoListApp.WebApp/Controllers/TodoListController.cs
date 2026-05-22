@@ -9,11 +9,11 @@ using TodoListApp.WebApp.ViewModels;
 namespace TodoListApp.WebApp.Controllers;
 
 [Route("TodoList")]
-public class TodoListController(ILogger<HomeController> logger, ITodoListApiService todoListApiService)
+public class TodoListController(ILogger<TodoListController> logger, ITodoListApiService todoListApiService)
     : Controller
 {
     private const string FormConst = "TodoListForm";
-    private readonly ILogger<HomeController> logger = logger;
+    private readonly ILogger<TodoListController> logger = logger;
     private readonly ITodoListApiService todoListApiService = todoListApiService;
 
     [HttpGet("")]

@@ -9,6 +9,9 @@
 <form method="post">
 	<div asp-validation-summary="All" class="text-danger"></div>
 	<input type="hidden" asp-for="Id" />
+	<input type="hidden" asp-for="TodoListId" />
+	<input type="hidden" asp-for="AssignedUserId" />
+	<input type="hidden" asp-for="CreatedAt" />
 	<div class="mb-3">
 		<label asp-for="Title" class="form-label"></label>
 		<input asp-for="Title" class="form-control" />
@@ -18,21 +21,25 @@
 		<label asp-for="Description" class="form-label"></label>
 		<textarea asp-for="Description" class="form-control" rows="3"></textarea>
 	</div>
+	@if (Model?.Id != 0)
+		{
+			<div class="mb-3">
+				<label asp-for="Status" class="form-label"></label>
+				<select asp-for="Status" class="form-select">
+					<option value="NotStarted">Not Started</option>
+					<option value="InProgress">In Progress</option>
+					<option value="Completed">Completed</option>
+				</select>
+				<span asp-validation-for="Status" class="text-danger"></span>
+			</div>
+		}
 	<div class="mb-3">
-		<label asp-for="Status" class="form-label"></label>
-		<select asp-for="Status" class="form-select">
-			<option>NotStarted</option>
-			<option>InProgress</option>
-			<option>Completed</option>
-		</select>
-	</div>
-	<div class="mb-3">
-		<label asp-for="TodoListId" class="form-label">Todo List</label>
-		<input asp-for="TodoListId" class="form-control" />
-		<span asp-validation-for="TodoListId" class="text-danger"></span>
+		<label asp-for="DueDate" class="form-label"></label>
+		<input asp-for="DueDate" class="form-control" type="datetime-local" />
+		<span asp-validation-for="DueDate" class="text-danger"></span>
 	</div>
 	<button type="submit" class="btn btn-primary">Save</button>
-	<a href="@Url.Action("Index", new { view = "AssignedTasks" })" class="btn btn-secondary">Cancel</a>
+	<a href="@Url.Action("Details", "TodoList", new { id = Model?.TodoListId })" class="btn btn-secondary">Cancel</a>
 </form>
 
 @section Scripts {

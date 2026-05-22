@@ -54,8 +54,10 @@ public class WebApiMappingConfig
         TypeAdapterConfig<TodoListDto, TodoListWebApiModel>.NewConfig();
         TypeAdapterConfig<TodoListWebApiModel, TodoListDto>.NewConfig();
 
-        TypeAdapterConfig<TaskItemDto, TaskItemWebApiModel>.NewConfig();
-        TypeAdapterConfig<TaskItemWebApiModel, TaskItemDto>.NewConfig();
+        TypeAdapterConfig<TaskItemDto, TaskItemWebApiModel>.NewConfig()
+            .Map(dest => dest.AssignedUser, src => src.AssignedUser);
+        TypeAdapterConfig<TaskItemWebApiModel, TaskItemDto>.NewConfig()
+            .Map(dest => dest.AssignedUser, src => src.AssignedUser);
 
         TypeAdapterConfig<CommentDto, CommentWebApiModel>.NewConfig();
         TypeAdapterConfig<CommentWebApiModel, CommentDto>.NewConfig();

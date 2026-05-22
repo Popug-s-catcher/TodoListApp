@@ -43,6 +43,7 @@ public class WebAppMappingConfig
             .Map(dest => dest.Status, src => src.Status)
             .Map(dest => dest.DueDate, src => src.DueDate)
             .Map(dest => dest.AssignedUserId, src => src.AssignedUserId)
+            .Map(dest => dest.AssignedUser, src => src.AssignedUser)
             .Map(dest => dest.CreatedAt, src => src.CreatedAt)
             .Map(dest => dest.UpdatedAt, src => src.UpdatedAt);
         TypeAdapterConfig<TaskItemDetailedViewModel, TaskItemDto>.NewConfig()
@@ -54,6 +55,7 @@ public class WebAppMappingConfig
             .Map(dest => dest.Status, src => src.Status)
             .Map(dest => dest.DueDate, src => src.DueDate)
             .Map(dest => dest.AssignedUserId, src => src.AssignedUserId)
+            .Map(dest => dest.AssignedUser, src => src.AssignedUser)
             .Map(dest => dest.CreatedAt, src => src.CreatedAt)
             .Map(dest => dest.UpdatedAt, src => src.UpdatedAt);
 

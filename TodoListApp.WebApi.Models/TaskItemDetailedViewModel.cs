@@ -14,11 +14,15 @@ public class TaskItemDetailedViewModel : BaseViewModel
 
     public int AssignedUserId { get; set; }
 
+    public UserViewModel? AssignedUser { get; set; }
+
     public DateTime CreatedAt { get; set; }
 
     public DateTime? UpdatedAt { get; set; }
 
-    public ICollection<TagViewModel>? Tags { get; set; }
+    public ICollection<TagViewModel> Tags { get; set; } =
+        [];
 
-    public ICollection<CommentViewModel>? Comments { get; set; }
+    public ICollection<CommentViewModel> Comments { get; set; } =
+        [];
 }

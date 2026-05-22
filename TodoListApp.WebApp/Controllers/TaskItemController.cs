@@ -1,0 +1,186 @@
+using Mapster;
+using Microsoft.AspNetCore.Mvc;
+using TodoListApp.WebApi.Dto;
+using TodoListApp.WebApp.Controllers.Validation;
+using TodoListApp.WebApp.Services.Interfaces;
+using TodoListApp.WebApp.ViewModels;
+
+namespace TodoListApp.WebApp.Controllers;
+
+[Route("TaskItem")]
+public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApiService taskItemApiService)
+    : Controller
+{
+    private const string FormConst = "TaskItemForm";
+    private readonly ILogger<TaskItemController> logger = logger;
+    private readonly ITaskItemApiService taskItemApiService = taskItemApiService;
+
+    [HttpGet("")]
+    [HttpGet("Index")]
+    public IActionResult Index() => this.RedirectToAction("Index", "Home", new { view = "taskItems" });
+
+    [HttpGet("Details/{id:int}")]
+    public async Task<IActionResult> GetTaskItemDetails(int id)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.View();
+        }
+
+        try
+        {
+            var taskItem = await this.taskItemApiService.GetByIdDetailedAsync(id);
+
+            var model = taskItem.Adapt<TaskItemDetailedViewModel>();
+
+            model.Tags =
+                [];
+
+            model.Comments =
+                [];
+
+            if (taskItem.Tags != null)
+            {
+                foreach (var tag in taskItem.Tags)
+                {
+                    model.Tags.Add(tag.Adapt<TagViewModel>());
+                }
+            }
+
+            if (taskItem.Comments != null)
+            {
+                foreach (var comment in taskItem.Comments)
+                {
+                    model.Comments.Add(comment.Adapt<CommentViewModel>());
+                }
+            }
+
+            return this.View("TaskDetails", model);
+        }
+        catch (Exception ex)
+        {
+            return WebAppExceptionHandler.HandleException(ex, this.logger, this, "Error", "Unable to load task details.");
+        }
+    }
+
+    [HttpGet("Create")]
+    public IActionResult CreateTaskItem(int? todoListId, int? assignedUserId)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.View(FormConst);
+        }
+
+        var model = new TaskItemDetailedViewModel();
+        if (todoListId.HasValue)
+        {
+            model.TodoListId = todoListId.Value;
+        }
+
+        if (assignedUserId.HasValue)
+        {
+            model.AssignedUserId = assignedUserId.Value;
+        }
+
+        return this.View(FormConst, model);
+    }
+
+    [HttpPost("Create")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateTaskItem(TaskItemDetailedViewModel model)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.View(FormConst, model);
+        }
+
+        try
+        {
+            model.CreatedAt = DateTime.Now;
+            model.Status = TaskStatus.NotStarted.ToString();
+            await this.taskItemApiService.AddAsync(model.Adapt<TaskItemDto>());
+            this.TempData["SuccessMessage"] = "Task created successfully.";
+            return this.RedirectToAction("TodoListDetails", "TodoList", new { id = model.TodoListId });
+        }
+        catch (Exception ex)
+        {
+            this.logger.LogError(ex, "Detailed error during task creation: {Message}", ex.Message);
+            return WebAppExceptionHandler.HandleFormException(ex, this.logger, this, FormConst, model, "Failed to create task.");
+        }
+    }
+
+    [HttpGet("Edit/{id}")]
+    public async Task<IActionResult> EditTaskItem(int id)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.View();
+        }
+
+        try
+        {
+            var taskItem = await this.taskItemApiService.GetByIdAsync(id);
+            return this.View(FormConst, taskItem.Adapt<TaskItemDetailedViewModel>());
+        }
+        catch (Exception ex)
+        {
+            return WebAppExceptionHandler.HandleException(ex, this.logger, this, "Error", "Unable to load task for editing.");
+        }
+    }
+
+    [HttpPost("Edit/{id:int}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditTaskItem(int id, TaskItemDetailedViewModel model)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.View(FormConst, model);
+        }
+
+        try
+        {
+            await this.taskItemApiService.UpdateAsync(id, model.Adapt<TaskItemDto>());
+            this.TempData["SuccessMessage"] = "Task updated successfully.";
+            return this.RedirectToAction("Details", "TaskItem", new { id });
+        }
+        catch (Exception ex)
+        {
+            return WebAppExceptionHandler.HandleFormException(ex, this.logger, this, FormConst, model, "Failed to update task.");
+        }
+    }
+
+    [HttpPost("Delete/{id:int}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteTaskItem(int id)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.View();
+        }
+
+        try
+        {
+            var task = await this.taskItemApiService.GetByIdAsync(id);
+            int todoListId = task.TodoListId;
+
+            await this.taskItemApiService.DeleteAsync(id);
+            this.TempData["SuccessMessage"] = "Task deleted successfully.";
+            return this.RedirectToAction("TodoListDetails", "TodoList", new { id = todoListId });
+        }
+        catch (Exception ex)
+        {
+            //this.logger.LogError(ex, "Failed to delete task.");
+            //this.TempData["ErrorMessage"] = "Failed to delete task.";
+            //return this.RedirectToAction(nameof(this.Index), new { view = FormConst });
+            return WebAppExceptionHandler.HandleException(ex, this.logger, this, "Error", "Failed to delete task.");
+        }
+    }
+}
+
+// Might be useful later
+public enum TaskStatus
+{
+    NotStarted = 1,
+    InProgress = 2,
+    Completed = 3,
+}
