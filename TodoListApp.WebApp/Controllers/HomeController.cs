@@ -5,12 +5,12 @@ using TodoListApp.WebApp.ViewModels;
 
 namespace TodoListApp.WebApp.Controllers;
 
-public class HomeController(ITodoListApiService todoListService, ITaskApiService taskService, ITagApiService tagService)
+public class HomeController(ITodoListApiService todoListApiService, ITaskItemApiService taskService, ITagApiService tagService)
     : Controller
 {
-    private readonly ITodoListApiService todoListService = todoListService;
-    private readonly ITaskApiService taskService = taskService;
-    private readonly ITagApiService tagService = tagService;
+    private readonly ITodoListApiService todoListApiService = todoListApiService;
+    private readonly ITaskItemApiService taskApiService = taskService;
+    private readonly ITagApiService tagApiService = tagService;
 
     public async Task<IActionResult> Index(string view = "TodoLists", string searchTerm = null!)
     {
@@ -23,7 +23,7 @@ public class HomeController(ITodoListApiService todoListService, ITaskApiService
         switch (view)
         {
             case "TodoLists":
-                var todoLists = await this.todoListService.GetAllAsync();
+                var todoLists = await this.todoListApiService.GetAllAsync();
                 if (!string.IsNullOrWhiteSpace(searchTerm))
                 {
                     todoLists = todoLists.Where(t => t.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
@@ -33,7 +33,7 @@ public class HomeController(ITodoListApiService todoListService, ITaskApiService
                 model.TodoLists = todoLists.Adapt<List<TodoListViewModel>>();
                 break;
             case "AssignedTasks":
-                var tasks = await this.taskService.GetAssignedTasksAsync();
+                var tasks = await this.taskApiService.GetAllAsync();
                 if (!string.IsNullOrWhiteSpace(searchTerm))
                 {
                     tasks = tasks.Where(t => t.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
@@ -43,10 +43,10 @@ public class HomeController(ITodoListApiService todoListService, ITaskApiService
                 model.AssignedTasks = tasks.Adapt<List<TaskItemViewModel>>();
                 break;
             case "Tags":
-                var tags = await this.tagService.GetAllAsync();
+                var tags = await this.tagApiService.GetAllAsync();
                 if (!string.IsNullOrWhiteSpace(searchTerm))
                 {
-                    tags = tags.Where(t => t.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
+                    tags = tags.Where(t => t.Name!.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
                 }
 
                 model.Tags = tags.Adapt<List<TagViewModel>>();

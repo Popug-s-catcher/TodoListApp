@@ -1,0 +1,10 @@
+@model TaskItemDetailedViewModel
+
+@{
+	ViewData["Title"] = Model.Title;
+}
+
+<h2>@Model.Title</h2>
+<p>@Model.Description</p>
+<p><strong>Status:</strong> @Model.Status</p>
+<a href="@Url.Action("Index", new { view = "AssignedTasks" })" class="btn btn-secondary">Back</a>

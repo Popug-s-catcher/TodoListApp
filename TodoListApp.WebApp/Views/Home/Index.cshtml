@@ -1,8 +1,26 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model TodoListApp.WebApp.ViewModels.DashboardViewModel
+@{
+	ViewData["Title"] = "Dashboard";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="d-flex justify-content-between align-items-center mb-3">
+	<h2>@Model.CurrentView</h2>
+	<form method="get" action="@Url.Action("Index")" class="d-flex">
+		<input type="hidden" name="view" value="@Model.CurrentView" />
+		<input type="text" name="searchTerm" value="@Model.SearchTerm" class="form-control me-2" placeholder="Search..." />
+		<button type="submit" class="btn btn-outline-secondary"><i class="fas fa-search"></i> Search</button>
+	</form>
 </div>
+
+@switch (Model.CurrentView)
+{
+	case "TodoLists":
+		<partial name="_TodoListsListPartial" model="Model.TodoLists" />
+		break;
+	case "AssignedTasks":
+		<partial name="_AssignedTasksListPartial" model="Model.AssignedTasks" />
+		break;
+	case "Tags":
+		<partial name="_TagsListPartial" model="Model.Tags" />
+		break;
+}

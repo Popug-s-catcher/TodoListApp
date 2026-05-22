@@ -1,0 +1,28 @@
+@model TodoListDetailedViewModel
+
+@{
+	ViewData["Title"] = Model.Title;
+}
+
+<h2>@Model.Title</h2>
+<p class="lead">@Model.Description</p>
+
+<h3>Tasks</h3>
+@if (!Model.Tasks!.Any())
+{
+	<p>No tasks for this todo list.</p>
+}
+else
+{
+	<ul class="list-group">
+		@foreach (var task in Model.Tasks!)
+		{
+			<li class="list-group-item">
+				<strong>@task.Title</strong> - @task.Status
+				<br />
+				<small>@task.Status</small>
+			</li>
+		}
+	</ul>
+}
+<a href="@Url.Action("Index", new { view = "TodoLists" })" class="btn btn-secondary mt-3">Back</a>

@@ -9,12 +9,14 @@ using TodoListApp.WebApp.ViewModels;
 namespace TodoListApp.WebApp.Controllers;
 
 [Route("TodoList")]
-public class TodoListController(ILogger<HomeController> logger, ITodoListApiService todoListApiService)
+public class TodoListController(ILogger<HomeController> logger, ITodoListApiService todoListApiService,
+    ITaskItemApiService taskItemApiService)
     : Controller
 {
     private const string FormConst = "TodoListForm";
     private readonly ILogger<HomeController> logger = logger;
     private readonly ITodoListApiService todoListApiService = todoListApiService;
+    private readonly ITaskItemApiService taskItemApiService = taskItemApiService;
 
     public IActionResult Index()
     {
@@ -26,11 +28,25 @@ public class TodoListController(ILogger<HomeController> logger, ITodoListApiServ
     [Route("Details")]
     public async Task<IActionResult> TodoListDetails(int id)
     {
+        if (!this.ModelState.IsValid)
+        {
+            return this.View();
+        }
+
         var todoList = await this.todoListApiService.GetByIdAsync(id);
-        var tasks = await _taskService.GetTasksByTodoListIdAsync(id);
 
         var model = todoList.Adapt<TodoListDetailedViewModel>();
-        model.Tasks = tasks.Adapt<IEnumerable<TaskItemViewModel>>();
+
+#pragma warning disable IDE0028 // Simplify collection initialization
+        model.Tasks = new List<TaskItemViewModel>();
+#pragma warning restore IDE0028 // Simplify collection initialization
+
+        foreach (var taskId in todoList.TasksIds!)
+        {
+            var task = await this.taskItemApiService.GetByIdAsync(taskId);
+
+            model.Tasks.Add(task.Adapt<TaskItemViewModel>());
+        }
 
         return this.View(model);
     }
@@ -53,6 +69,11 @@ public class TodoListController(ILogger<HomeController> logger, ITodoListApiServ
 
     public async Task<IActionResult> EditTodoList(int id)
     {
+        if (!this.ModelState.IsValid)
+        {
+            return this.View();
+        }
+
         var todoList = await this.todoListApiService.GetByIdAsync(id);
         return this.View(FormConst, todoList.Adapt<TodoListDetailedViewModel>());
     }
@@ -76,6 +97,11 @@ public class TodoListController(ILogger<HomeController> logger, ITodoListApiServ
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteTodoList(int id)
     {
+        if (!this.ModelState.IsValid)
+        {
+            return this.View();
+        }
+
         await this.todoListApiService.DeleteAsync(id);
         return this.RedirectToAction(nameof(this.Index), new { view = FormConst });
     }

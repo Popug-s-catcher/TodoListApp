@@ -1,0 +1,35 @@
+@model List<TaskItemViewModel>
+
+<div class="mb-3">
+	<a href="@Url.Action("CreateTask")" class="btn btn-success"><i class="fas fa-plus"></i> Create New Task</a>
+</div>
+
+@if (!Model.Any())
+{
+	<p>No assigned tasks found.</p>
+}
+else
+{
+	<div class="row">
+		@foreach (var item in Model)
+		{
+			<div class="col-md-6 mb-3">
+				<div class="card">
+					<div class="card-body">
+						<a href="@Url.Action("TaskDetails", new { id = item.Id })" class="text-decoration-none">
+							<h5 class="card-title">@item.Title</h5>
+							<span class="badge bg-secondary">@item.Status</span>
+						</a>
+						<div class="mt-2">
+							<a href="@Url.Action("EditTask", new { id = item.Id })" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i> Edit</a>
+							<form method="post" action="@Url.Action("DeleteTask", new { id = item.Id })" style="display:inline;">
+								@Html.AntiForgeryToken()
+								<button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?');"><i class="fas fa-trash"></i> Delete</button>
+							</form>
+						</div>
+					</div>
+				</div>
+			</div>
+		}
+	</div>
+}

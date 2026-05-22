@@ -30,10 +30,4 @@
     <ProjectReference Include="..\TodoListApp.WebApi.WebApiModels\TodoListApp.WebApp.WebApiModels.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Views\Tags\" />
-    <Folder Include="Views\TaskItem\" />
-    <Folder Include="Views\TodoList\" />
-  </ItemGroup>
-
 </Project>

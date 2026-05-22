@@ -1,0 +1,8 @@
+@model TagViewModel
+
+@{
+	ViewData["Title"] = Model.Name;
+}
+
+<h2>@Model.Name</h2>
+<a href="@Url.Action("Index", new { view = "Tags" })" class="btn btn-secondary">Back</a>
