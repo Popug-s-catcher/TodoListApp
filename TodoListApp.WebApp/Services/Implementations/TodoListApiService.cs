@@ -1,3 +1,4 @@
+using Azure;
 using Mapster;
 using TodoListApp.WebApi.Dto;
 using TodoListApp.WebApp.Services.Interfaces;
@@ -13,7 +14,7 @@ public class TodoListApiService(IHttpClientFactory factory)
     // TODO resolve the logger and error handling
     public async Task<IEnumerable<TodoListDto>> GetAllAsync()
     {
-        var todoLists = await this.httpClient.GetFromJsonAsync<TodoListWebApiModel>("api/todolist");
+        var todoLists = await this.httpClient.GetFromJsonAsync<IEnumerable<TodoListWebApiModel>>("api/todolist");
         return todoLists!.Adapt<IEnumerable<TodoListDto>>();
     }
 
@@ -31,7 +32,8 @@ public class TodoListApiService(IHttpClientFactory factory)
         var responseTodoList = await this.httpClient.PostAsJsonAsync("api/todolist", todoListWebApiModel);
 
         // checking the appending
-        return responseTodoList!.Adapt<TodoListDto>();
+        var createdTodoList = await responseTodoList.Content.ReadFromJsonAsync<TodoListWebApiModel>();
+        return createdTodoList!.Adapt<TodoListDto>();
     }
 
     public async Task UpdateAsync(int id, TodoListDto model)
