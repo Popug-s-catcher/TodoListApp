@@ -9,14 +9,12 @@ using TodoListApp.WebApp.ViewModels;
 namespace TodoListApp.WebApp.Controllers;
 
 [Route("TodoList")]
-public class TodoListController(ILogger<HomeController> logger, ITodoListApiService todoListApiService,
-    ITaskItemApiService taskItemApiService)
+public class TodoListController(ILogger<HomeController> logger, ITodoListApiService todoListApiService)
     : Controller
 {
     private const string FormConst = "TodoListForm";
     private readonly ILogger<HomeController> logger = logger;
     private readonly ITodoListApiService todoListApiService = todoListApiService;
-    private readonly ITaskItemApiService taskItemApiService = taskItemApiService;
 
     [HttpGet("")]
     [HttpGet("Index")]
@@ -32,19 +30,18 @@ public class TodoListController(ILogger<HomeController> logger, ITodoListApiServ
 
         try
         {
-            var todoList = await this.todoListApiService.GetByIdAsync(id);
+            var todoList = await this.todoListApiService.GetByIdDetailedAsync(id);
 
             var model = todoList.Adapt<TodoListDetailedViewModel>();
 
             model.Tasks =
                 [];
 
-            if (todoList.TasksIds != null)
+            if (todoList.Tasks != null)
             {
-                foreach (var taskId in todoList.TasksIds)
+                foreach (var taskItem in todoList.Tasks)
                 {
-                    var task = await this.taskItemApiService.GetByIdAsync(taskId);
-                    model.Tasks.Add(task.Adapt<TaskItemViewModel>());
+                    model.Tasks.Add(taskItem.Adapt<TaskItemViewModel>());
                 }
             }
 

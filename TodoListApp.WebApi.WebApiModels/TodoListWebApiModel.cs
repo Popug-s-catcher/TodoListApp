@@ -8,7 +8,7 @@ public class TodoListWebApiModel : BaseWebApiModel
 
     public int OwnerId { get; set; }
 
-    public ICollection<int>? TasksIds { get; set; }
+    public ICollection<TaskItemWebApiModel>? Tasks { get; set; }
 
     public ICollection<int>? SharedUsersIds { get; set; }
 }

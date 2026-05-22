@@ -75,6 +75,27 @@ public class TodoListApiService(IHttpClientFactory factory)
         }
     }
 
+    public async Task<TodoListDto> GetByIdDetailedAsync(int id)
+    {
+        try
+        {
+            var todoList = await this.httpClient.GetFromJsonAsync<TodoListWebApiModel>($"api/todolist/detailed/{id}");
+            return todoList == null ? throw new TodoListApiException($"To-do list with id {id} not found.", 404) : todoList.Adapt<TodoListDto>();
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new TodoListApiException($"Failed to retrieve to-do list {id}.", (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
+        }
+        catch (TaskCanceledException ex)
+        {
+            throw new TodoListApiException($"Request for to-do list {id} timed out.", 408, ex);
+        }
+        catch (Exception ex)
+        {
+            throw new TodoListApiException($"Unexpected error while fetching to-do list {id}.", 500, ex);
+        }
+    }
+
     public async Task<TodoListDto> AddAsync(TodoListDto model)
     {
         ValidateTodoListDto(model);

@@ -21,7 +21,6 @@ public class WebApiMappingConfig
             .Ignore(dest => dest.Comments!);
 
         TypeAdapterConfig<TodoList, TodoListDto>.NewConfig()
-            .Map(dest => dest.TasksIds, src => src.Tasks!.Select(t => t.Id).ToList())
             .Map(dest => dest.SharedUsersIds, src => src.SharedUsers!.Select(u => u.Id).ToList());
 
         TypeAdapterConfig<TodoListDto, TodoList>.NewConfig()

@@ -12,5 +12,6 @@ public class TodoListDetailedViewModel : BaseViewModel
 
     public int OwnerId { get; set; }
 
-    public ICollection<TaskItemViewModel>? Tasks { get; set; }
+    public ICollection<TaskItemViewModel> Tasks { get; set; } =
+        [];
 }

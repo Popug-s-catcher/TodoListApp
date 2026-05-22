@@ -8,7 +8,8 @@ public class TodoListDto : Base
 
     public int OwnerId { get; set; }
 
-    public ICollection<int>? TasksIds { get; set; }
+    public ICollection<TaskItemDto> Tasks { get; set; } =
+        [];
 
     public ICollection<int>? SharedUsersIds { get; set; }
 }

@@ -29,6 +29,12 @@ public class TodoListService(IUnitOfWork unitOfWork)
         return todoList!.Adapt<TodoListDto>();
     }
 
+    public async Task<TodoListDto> GetByIdDetailedAsync(int id)
+    {
+        var todoList = await this.unitOfWork.TodoListRepository.GetByIdDetailedAsync(id);
+        return todoList!.Adapt<TodoListDto>();
+    }
+
     public async Task<TodoListDto> AddAsync(TodoListDto model)
     {
         ValidateTodoListDto(model);

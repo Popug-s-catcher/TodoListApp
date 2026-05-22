@@ -81,7 +81,7 @@ public class WebAppMappingConfig
             .Map(dest => dest.Description, src => src.Description)
             .Map(dest => dest.OwnerId, src => src.OwnerId);
         TypeAdapterConfig<TodoListDetailedViewModel, TodoListDto>.NewConfig()
-            .Ignore(dest => dest.TasksIds!)
+            .Ignore(dest => dest.Tasks!)
             .Ignore(dest => dest.SharedUsersIds!)
             .Map(dest => dest.Title, src => src.Title)
             .Map(dest => dest.Description, src => src.Description)
@@ -92,7 +92,7 @@ public class WebAppMappingConfig
             .Map(dest => dest.Description, src => src.Description)
             .Map(dest => dest.OwnerId, src => src.OwnerId);
         TypeAdapterConfig<TodoListViewModel, TodoListDto>.NewConfig()
-            .Ignore(dest => dest.TasksIds!)
+            .Ignore(dest => dest.Tasks!)
             .Ignore(dest => dest.SharedUsersIds!)
             .Map(dest => dest.Title, src => src.Title)
             .Map(dest => dest.Description, src => src.Description)

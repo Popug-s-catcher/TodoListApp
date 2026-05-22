@@ -9,14 +9,14 @@ public class TodoListRepository(TodoListDbContext context)
 {
     private readonly TodoListDbContext context = context;
 
-    public async Task<IEnumerable<TodoList>> GetAllAsync()
+    public async Task<IEnumerable<TodoList?>> GetAllAsync()
     {
         return await this.context.TodoLists
             .Select(p => p)
             .ToListAsync();
     }
 
-    public async Task<IEnumerable<TodoList>> GetAllUserListAsync(int userId)
+    public async Task<IEnumerable<TodoList?>> GetAllUserListAsync(int userId)
     {
         return await this.context.TodoLists
             .Where(t =>
@@ -28,6 +28,13 @@ public class TodoListRepository(TodoListDbContext context)
     public async Task<TodoList?> GetByIdAsync(int id)
     {
         return await this.context.TodoLists.FindAsync(id);
+    }
+
+    public async Task<TodoList?> GetByIdDetailedAsync(int id)
+    {
+        return await this.context.TodoLists
+                .Include(r => r.Tasks)
+                .FirstOrDefaultAsync(p => p.Id == id);
     }
 
     public async Task AddAsync(TodoList entity)

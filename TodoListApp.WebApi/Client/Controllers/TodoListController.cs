@@ -51,9 +51,27 @@ public class TodoListController(ILogger<TodoListController> logger, ITodoListSer
 
     [HttpGet]
     [Route("{id:int}")]
-    public async Task<ActionResult<TodoListWebApiModel>> GetProductByIdAsync(int id)
+    public async Task<ActionResult<TodoListWebApiModel>> GetByIdAsync(int id)
     {
         var listDto = await this.todoListService.GetByIdAsync(id);
+
+        if (listDto == null)
+        {
+            this.logger.LogWarning("No todo-lists with id:{ID} were found :(", id);
+            return this.NotFound();
+        }
+
+        var listWebApi = listDto.Adapt<TodoListWebApiModel>();
+
+        this.logger.LogInformation("An instance with id:{Id} of todo-list was found", listWebApi.Id);
+        return this.Ok(listWebApi);
+    }
+
+    [HttpGet]
+    [Route("detailed/{id:int}")]
+    public async Task<ActionResult<TodoListWebApiModel>> GetByIdDetailedAsync(int id)
+    {
+        var listDto = await this.todoListService.GetByIdDetailedAsync(id);
 
         if (listDto == null)
         {
