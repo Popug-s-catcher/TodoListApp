@@ -73,11 +73,3 @@ public class TodoListService(IUnitOfWork unitOfWork)
         }
     }
 }
-
-// Might be useful later
-public enum TaskStatus
-{
-    NotStarted = 1,
-    InProgress = 2,
-    Completed = 3,
-}

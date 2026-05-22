@@ -13,7 +13,7 @@ public class TaskItem : BaseEntity
 
     public string? Description { get; set; }
 
-    public string? Status { get; set; }
+    public string Status { get; set; } = null!;
 
     public DateTime? DueDate { get; set; }
 

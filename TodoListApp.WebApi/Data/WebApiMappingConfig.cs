@@ -28,9 +28,7 @@ public class WebApiMappingConfig
             .Ignore(dest => dest.SharedUsers!)
             .Ignore(dest => dest.Owner);
 
-        TypeAdapterConfig<TaskItem, TaskItemDto>.NewConfig()
-            .Map(dest => dest.TagsIds, src => src.Tags!.Select(t => t.Id).ToList())
-            .Map(dest => dest.CommentsIds, src => src.Comments!.Select(c => c.Id).ToList());
+        TypeAdapterConfig<TaskItem, TaskItemDto>.NewConfig();
 
         TypeAdapterConfig<TaskItemDto, TaskItem>.NewConfig()
             .Ignore(dest => dest.Tags!)

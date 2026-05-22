@@ -1,0 +1,117 @@
+using Mapster;
+using Microsoft.AspNetCore.Mvc;
+using TodoListApp.WebApi.Business.Interfaces;
+using TodoListApp.WebApi.Dto;
+using TodoListApp.WebApp.WebApiModels;
+
+namespace TodoListApp.WebApi.Client.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemService taskItemService)
+    : ControllerBase
+{
+    private readonly ILogger<TaskItemController> logger = logger;
+    private readonly ITaskItemService taskItemService = taskItemService;
+
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<TaskItemWebApiModel>>> GetAllAsync()
+    {
+        var tasksDto = await this.taskItemService.GetAllAsync();
+
+        if (tasksDto == null)
+        {
+            this.logger.LogWarning("No tasks were found :(");
+            return this.NotFound();
+        }
+
+        var tasksWebApi = tasksDto.Adapt<IEnumerable<TaskItemWebApiModel>>();
+
+        this.logger.LogInformation("Found {ListCount} tasks", tasksWebApi.Count());
+        return this.Ok(tasksWebApi);
+    }
+
+    [HttpGet]
+    [Route("{id:int}")]
+    public async Task<ActionResult<TaskItemWebApiModel>> GetByIdAsync(int id)
+    {
+        var tasksDto = await this.taskItemService.GetByIdAsync(id);
+
+        if (tasksDto == null)
+        {
+            this.logger.LogWarning("No tasks with id:{ID} were found :(", id);
+            return this.NotFound();
+        }
+
+        var tasksWebApi = tasksDto.Adapt<TaskItemWebApiModel>();
+
+        this.logger.LogInformation("An instance of task with id:{Id} was found", tasksWebApi.Id);
+        return this.Ok(tasksWebApi);
+    }
+
+    [HttpGet]
+    [Route("detailed/{id:int}")]
+    public async Task<ActionResult<TaskItemWebApiModel>> GetByIdDetailedAsync(int id)
+    {
+        var tasksDto = await this.taskItemService.GetByIdDetailedAsync(id);
+
+        if (tasksDto == null)
+        {
+            this.logger.LogWarning("No tasks with id:{ID} were found :(", id);
+            return this.NotFound();
+        }
+
+        var tasksWebApi = tasksDto.Adapt<TaskItemWebApiModel>();
+
+        this.logger.LogInformation("An instance of task with id:{Id} was found", tasksWebApi.Id);
+        return this.Ok(tasksWebApi);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CreateTaskItemAsync(TaskItemWebApiModel model)
+    {
+        try
+        {
+            var tasksDto = model.Adapt<TaskItemDto>();
+            var listRespose = await this.taskItemService.AddAsync(tasksDto);
+
+            this.logger.LogDebug("Successfully appended new task with an id:{Id}", listRespose.Id);
+            return this.Created("/api/todolist", listRespose);
+        }
+        catch (Exception ex)
+        {
+            return ExceptionHandler.HandleException(ex, this.logger);
+        }
+    }
+
+    [HttpPut]
+    [Route("{id:int}")]
+    public async Task<IActionResult> UpdateTaskItemAsync(int id, TaskItemWebApiModel model)
+    {
+        if (id != model.Id)
+        {
+            return this.BadRequest();
+        }
+
+        try
+        {
+            var tasksDto = model.Adapt<TaskItemDto>();
+            await this.taskItemService.UpdateAsync(tasksDto);
+
+            this.logger.LogDebug("Task with an id:{Id} was updated", tasksDto.Id);
+            return this.NoContent();
+        }
+        catch (Exception ex)
+        {
+            return ExceptionHandler.HandleException(ex, this.logger);
+        }
+    }
+
+    [HttpDelete]
+    [Route("{id:int}")]
+    public async Task<ActionResult> DeleteTaskItemAsync(int id)
+    {
+        await this.taskItemService.DeleteAsync(id);
+        return this.NoContent();
+    }
+}

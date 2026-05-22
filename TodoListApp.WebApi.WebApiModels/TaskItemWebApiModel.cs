@@ -8,7 +8,7 @@ public class TaskItemWebApiModel : BaseWebApiModel
 
     public string? Description { get; set; }
 
-    public string? Status { get; set; }
+    public string Status { get; set; } = null!;
 
     public DateTime? DueDate { get; set; }
 
@@ -18,7 +18,9 @@ public class TaskItemWebApiModel : BaseWebApiModel
 
     public DateTime? UpdatedAt { get; set; }
 
-    public ICollection<int>? TagsIds { get; set; }
+    public ICollection<TagWebApiModel> Tags { get; set; } =
+        [];
 
-    public ICollection<int>? CommentsIds { get; set; }
+    public ICollection<CommentWebApiModel> Comments { get; set; } =
+        [];
 }

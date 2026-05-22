@@ -4,5 +4,7 @@ public interface IUnitOfWork
 {
     ITodoListRepository TodoListRepository { get; }
 
+    ITaskItemRepository TaskItemRepository { get; }
+
     Task SaveAsync();
 }

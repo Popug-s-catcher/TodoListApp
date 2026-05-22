@@ -1,0 +1,8 @@
+using TodoListApp.WebApi.Entities;
+
+namespace TodoListApp.WebApi.Data.Interfaces;
+
+public interface ITaskItemRepository : IRepository<TaskItem>
+{
+    Task<TaskItem?> GetByIdDetailedAsync(int id);
+}

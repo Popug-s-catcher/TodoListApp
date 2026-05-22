@@ -57,13 +57,13 @@ public class TodoListController(ILogger<TodoListController> logger, ITodoListSer
 
         if (listDto == null)
         {
-            this.logger.LogWarning("No todo-lists with id:{ID} were found :(", id);
+            this.logger.LogWarning("No to-do-lists with id:{ID} were found :(", id);
             return this.NotFound();
         }
 
         var listWebApi = listDto.Adapt<TodoListWebApiModel>();
 
-        this.logger.LogInformation("An instance with id:{Id} of todo-list was found", listWebApi.Id);
+        this.logger.LogInformation("An instance of to-do-list with id:{Id} was found", listWebApi.Id);
         return this.Ok(listWebApi);
     }
 
@@ -75,18 +75,18 @@ public class TodoListController(ILogger<TodoListController> logger, ITodoListSer
 
         if (listDto == null)
         {
-            this.logger.LogWarning("No todo-lists with id:{ID} were found :(", id);
+            this.logger.LogWarning("No to-do-lists with id:{ID} were found :(", id);
             return this.NotFound();
         }
 
         var listWebApi = listDto.Adapt<TodoListWebApiModel>();
 
-        this.logger.LogInformation("An instance with id:{Id} of todo-list was found", listWebApi.Id);
+        this.logger.LogInformation("An instance of to-do-list with id:{Id} was found", listWebApi.Id);
         return this.Ok(listWebApi);
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateProductAsync(TodoListWebApiModel model)
+    public async Task<IActionResult> CreateTodoListAsync(TodoListWebApiModel model)
     {
         try
         {
@@ -104,7 +104,7 @@ public class TodoListController(ILogger<TodoListController> logger, ITodoListSer
 
     [HttpPut]
     [Route("{id:int}")]
-    public async Task<IActionResult> UpdateProductAsync(int id, TodoListWebApiModel model)
+    public async Task<IActionResult> UpdateTodoListAsync(int id, TodoListWebApiModel model)
     {
         if (id != model.Id)
         {
@@ -127,7 +127,7 @@ public class TodoListController(ILogger<TodoListController> logger, ITodoListSer
 
     [HttpDelete]
     [Route("{id:int}")]
-    public async Task<ActionResult> DeleteProductAsync(int id)
+    public async Task<ActionResult> DeleteTodoListAsync(int id)
     {
         await this.todoListService.DeleteAsync(id);
         return this.NoContent();
