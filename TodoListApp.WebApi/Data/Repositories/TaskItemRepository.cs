@@ -27,6 +27,7 @@ public class TaskItemRepository(TodoListDbContext context)
                 .Include(t => t.AssignedUser)
                 .Include(t => t.Tags)
                 .Include(t => t.Comments)
+                .OrderBy(t => t.CreatedAt)
                 .FirstOrDefaultAsync(p => p.Id == id);
     }
 
