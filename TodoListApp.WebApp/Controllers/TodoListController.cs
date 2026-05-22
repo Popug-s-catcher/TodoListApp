@@ -18,14 +18,11 @@ public class TodoListController(ILogger<HomeController> logger, ITodoListApiServ
     private readonly ITodoListApiService todoListApiService = todoListApiService;
     private readonly ITaskItemApiService taskItemApiService = taskItemApiService;
 
-    public IActionResult Index()
-    {
-        return this.View();
-    }
+    [HttpGet("")]
+    [HttpGet("Index")]
+    public IActionResult Index() => this.RedirectToAction("Index", "Home", new { view = "TodoLists" });
 
-    // TodoList CRUD
-    [HttpGet]
-    [Route("Details")]
+    [HttpGet("Details/{id:int}")]
     public async Task<IActionResult> TodoListDetails(int id)
     {
         if (!this.ModelState.IsValid)
@@ -59,10 +56,10 @@ public class TodoListController(ILogger<HomeController> logger, ITodoListApiServ
         }
     }
 
+    [HttpGet("Create")]
     public IActionResult CreateTodoList() => this.View(FormConst, new TodoListDetailedViewModel());
 
-    [HttpPost]
-    [Route("Create")]
+    [HttpPost("Create")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateTodoList(TodoListDetailedViewModel model)
     {
@@ -83,6 +80,7 @@ public class TodoListController(ILogger<HomeController> logger, ITodoListApiServ
         }
     }
 
+    [HttpGet("Edit/{id}")]
     public async Task<IActionResult> EditTodoList(int id)
     {
         if (!this.ModelState.IsValid)
@@ -101,8 +99,7 @@ public class TodoListController(ILogger<HomeController> logger, ITodoListApiServ
         }
     }
 
-    [HttpPost]
-    [Route("Edit")]
+    [HttpPost("Edit/{id:int}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> EditTodoList(int id, TodoListDetailedViewModel model)
     {
@@ -123,8 +120,7 @@ public class TodoListController(ILogger<HomeController> logger, ITodoListApiServ
         }
     }
 
-    [HttpPost]
-    [Route("Delete")]
+    [HttpPost("Delete/{id:int}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteTodoList(int id)
     {

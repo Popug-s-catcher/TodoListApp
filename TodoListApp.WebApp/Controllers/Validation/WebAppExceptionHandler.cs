@@ -75,4 +75,56 @@ public static class WebAppExceptionHandler
         controller.TempData[ErrorMessage] = customMessage ?? "An internal server error occurred.";
         return controller.View(fallbackView, errorViewModel);
     }
+
+    /// <summary>
+    /// Handles exceptions that occur during form POST operations.
+    /// Logs the error, adds a model error to the ModelState, and returns the same view with the original model.
+    /// </summary>
+    /// <typeparam name="TModel">The type of the view model.</typeparam>
+    /// <param name="ex">The caught exception.</param>
+    /// <param name="logger">The logger instance.</param>
+    /// <param name="controller">The controller instance.</param>
+    /// <param name="viewName">The name of the view to render.</param>
+    /// <param name="model">The model to pass back to the view.</param>
+    /// <param name="customMessage">Optional user-friendly error message.</param>
+    /// <returns>IActionResult with the specified view and model.</returns>
+    public static IActionResult HandleFormException<TModel>(
+        Exception ex,
+        ILogger logger,
+        Controller controller,
+        string viewName,
+        TModel model,
+        string? customMessage = null)
+    {
+        logger.LogError(ex, "Error processing form: {Message}", ex.Message);
+
+        // Determine a user-friendly error message based on exception type
+        string userMessage = customMessage ?? "An error occurred. Please try again.";
+        if (ex is TodoListApiException apiEx)
+        {
+            if (apiEx.StatusCode == 404)
+            {
+                userMessage = "The requested resource was not found.";
+            }
+            else if (apiEx.StatusCode == 400)
+            {
+                userMessage = "Invalid data submitted.";
+            }
+            else
+            {
+                userMessage = "Server communication error. Please try again.";
+            }
+        }
+        else if (ex is HttpRequestException)
+        {
+            userMessage = "Unable to reach the server. Please check your connection.";
+        }
+        else if (ex is TaskCanceledException or TimeoutException)
+        {
+            userMessage = "The request timed out. Please try again.";
+        }
+
+        controller.ModelState.AddModelError(string.Empty, userMessage);
+        return controller.View(viewName, model);
+    }
 }

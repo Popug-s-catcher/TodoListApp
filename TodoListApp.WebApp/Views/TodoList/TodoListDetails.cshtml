@@ -10,7 +10,7 @@
 <h3>Tasks</h3>
 @if (!Model.Tasks!.Any())
 {
-	<p>No tasks for this todo list.</p>
+	<p>No tasks for this to-do list.</p>
 }
 else
 {
@@ -25,4 +25,4 @@ else
 		}
 	</ul>
 }
-<a href="@Url.Action("Index", new { view = "TodoLists" })" class="btn btn-secondary mt-3">Back</a>
+<a href="@Url.Action("Index", "Home", new { view = "TodoLists" })" class="btn btn-secondary mt-3">Back</a>

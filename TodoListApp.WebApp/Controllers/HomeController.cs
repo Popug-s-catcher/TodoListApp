@@ -5,6 +5,8 @@ using TodoListApp.WebApp.ViewModels;
 
 namespace TodoListApp.WebApp.Controllers;
 
+[Route("/")]
+[Route("Home")]
 public class HomeController(ITodoListApiService todoListApiService, ITaskItemApiService taskService, ITagApiService tagService)
     : Controller
 {
@@ -12,6 +14,8 @@ public class HomeController(ITodoListApiService todoListApiService, ITaskItemApi
     private readonly ITaskItemApiService taskApiService = taskService;
     private readonly ITagApiService tagApiService = tagService;
 
+    [Route("")]
+    [Route("Index")]
     public async Task<IActionResult> Index(string view = "TodoLists", string searchTerm = null!)
     {
         var model = new DashboardViewModel

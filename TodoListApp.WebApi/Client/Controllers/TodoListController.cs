@@ -11,9 +11,12 @@ namespace TodoListApp.WebApi.Client.Controllers;
 public class TodoListController(ILogger<TodoListController> logger, ITodoListService todoListService)
     : ControllerBase
 {
+    private static readonly int OwnerId = 1;
+
     private readonly ILogger<TodoListController> logger = logger;
     private readonly ITodoListService todoListService = todoListService;
 
+    // TODO GET all for user
     [HttpGet]
     public async Task<ActionResult<IEnumerable<TodoListWebApiModel>>> GetAllAsync()
     {
@@ -54,6 +57,9 @@ public class TodoListController(ILogger<TodoListController> logger, ITodoListSer
     {
         try
         {
+            // TODO temporal
+            model.OwnerId = OwnerId;
+
             var listDto = model.Adapt<TodoListDto>();
             var listRespose = await this.todoListService.AddAsync(listDto);
 
@@ -77,6 +83,9 @@ public class TodoListController(ILogger<TodoListController> logger, ITodoListSer
 
         try
         {
+            // TODO temporal
+            model.OwnerId = OwnerId;
+
             var listDto = model.Adapt<TodoListDto>();
             await this.todoListService.UpdateAsync(listDto);
 

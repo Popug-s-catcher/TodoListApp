@@ -1,7 +1,7 @@
 @model List<TagViewModel>
 
 <div class="mb-3">
-	<a href="@Url.Action("CreateTag")" class="btn btn-success"><i class="fas fa-plus"></i> Create New Tag</a>
+	<a href="@Url.Action("Create", "Tag")" class="btn btn-success"><i class="fas fa-plus"></i> Create New Tag</a>
 </div>
 
 @if (!Model.Any())
@@ -16,12 +16,12 @@ else
 			<div class="col-md-6 mb-3">
 				<div class="card">
 					<div class="card-body">
-						<a href="@Url.Action("TagDetails", new { id = item.Id })" class="text-decoration-none">
+						<a href="@Url.Action("Details", "Tag", new { id = item.Id })" class="text-decoration-none">
 							<h5 class="card-title">@item.Name</h5>
 						</a>
 						<div>
-							<a href="@Url.Action("EditTag", new { id = item.Id })" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i> Edit</a>
-							<form method="post" action="@Url.Action("DeleteTag", new { id = item.Id })" style="display:inline;">
+							<a href="@Url.Action("Edit", "Tag", new { id = item.Id })" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i> Edit</a>
+							<form method="post" action="@Url.Action("Delete", "Tag", new { id = item.Id })" style="display:inline;">
 								@Html.AntiForgeryToken()
 								<button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?');"><i class="fas fa-trash"></i> Delete</button>
 							</form>

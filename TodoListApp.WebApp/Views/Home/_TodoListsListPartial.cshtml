@@ -1,12 +1,12 @@
 @model List<TodoListViewModel>
 
 <div class="mb-3">
-	<a href="@Url.Action("CreateTodoList")" class="btn btn-success"><i class="fas fa-plus"></i> Create New Todo List</a>
+	<a href="@Url.Action("Create", "TodoList")" class="btn btn-success"><i class="fas fa-plus"></i> Create New To-do List</a>
 </div>
 
 @if (!Model.Any())
 {
-	<p>No todo lists found.</p>
+	<p>No To-do lists found.</p>
 }
 else
 {
@@ -16,13 +16,13 @@ else
 			<div class="col-md-6 mb-3">
 				<div class="card">
 					<div class="card-body">
-						<a href="@Url.Action("TodoListDetails", new { id = item.Id })" class="text-decoration-none">
+						<a href="@Url.Action("Details", "TodoList", new { id = item.Id })" class="text-decoration-none">
 							<h5 class="card-title">@item.Title</h5>
 							<p class="card-text text-muted small">@item.Description</p>
 						</a>
 						<div>
-							<a href="@Url.Action("EditTodoList", new { id = item.Id })" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i> Edit</a>
-							<form method="post" action="@Url.Action("DeleteTodoList", new { id = item.Id })" style="display:inline;">
+							<a href="@Url.Action("Edit", "TodoList", new { id = item.Id })" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i> Edit</a>
+							<form method="post" action="@Url.Action("Delete", "TodoList", new { id = item.Id })" style="display:inline;">
 								@Html.AntiForgeryToken()
 								<button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?');"><i class="fas fa-trash"></i> Delete</button>
 							</form>

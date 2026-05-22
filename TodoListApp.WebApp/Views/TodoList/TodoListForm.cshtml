@@ -1,4 +1,4 @@
-@model TodoListViewModel
+@model TodoListDetailedViewModel
 
 @{
 	ViewData["Title"] = Model?.Id == 0 ? "Create Todo List" : "Edit Todo List";
@@ -6,7 +6,11 @@
 
 <h2>@ViewData["Title"]</h2>
 
-<form method="post">
+<form method="post"
+	  asp-action="@(Model?.Id == 0 ? "Create" : "Edit")"
+	  asp-controller="TodoList"
+	  asp-route-id="@(Model?.Id == 0 ? null : Model!.Id)">
+	@Html.AntiForgeryToken()
 	<div asp-validation-summary="All" class="text-danger"></div>
 	<input type="hidden" asp-for="Id" />
 	<div class="mb-3">
@@ -20,7 +24,7 @@
 		<span asp-validation-for="Description" class="text-danger"></span>
 	</div>
 	<button type="submit" class="btn btn-primary">Save</button>
-	<a href="@Url.Action("Index", new { view = "TodoLists" })" class="btn btn-secondary">Cancel</a>
+	<a href="@Url.Action("Index", "Home", new { view = "TodoLists" })" class="btn btn-secondary">Cancel</a>
 </form>
 
 @section Scripts {
