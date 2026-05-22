@@ -2,7 +2,7 @@ using System.Diagnostics;
 using Mapster;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.WebApi.Dto;
-using TodoListApp.WebApp.Models;
+using TodoListApp.WebApp.Controllers.Validation;
 using TodoListApp.WebApp.Services.Interfaces;
 using TodoListApp.WebApp.ViewModels;
 
@@ -33,22 +33,30 @@ public class TodoListController(ILogger<HomeController> logger, ITodoListApiServ
             return this.View();
         }
 
-        var todoList = await this.todoListApiService.GetByIdAsync(id);
-
-        var model = todoList.Adapt<TodoListDetailedViewModel>();
-
-#pragma warning disable IDE0028 // Simplify collection initialization
-        model.Tasks = new List<TaskItemViewModel>();
-#pragma warning restore IDE0028 // Simplify collection initialization
-
-        foreach (var taskId in todoList.TasksIds!)
+        try
         {
-            var task = await this.taskItemApiService.GetByIdAsync(taskId);
+            var todoList = await this.todoListApiService.GetByIdAsync(id);
 
-            model.Tasks.Add(task.Adapt<TaskItemViewModel>());
+            var model = todoList.Adapt<TodoListDetailedViewModel>();
+
+            model.Tasks =
+                [];
+
+            if (todoList.TasksIds != null)
+            {
+                foreach (var taskId in todoList.TasksIds)
+                {
+                    var task = await this.taskItemApiService.GetByIdAsync(taskId);
+                    model.Tasks.Add(task.Adapt<TaskItemViewModel>());
+                }
+            }
+
+            return this.View(model);
         }
-
-        return this.View(model);
+        catch (Exception ex)
+        {
+            return WebAppExceptionHandler.HandleException(ex, this.logger, this, "Error", "Unable to load to-do list details.");
+        }
     }
 
     public IActionResult CreateTodoList() => this.View(FormConst, new TodoListDetailedViewModel());
@@ -63,8 +71,16 @@ public class TodoListController(ILogger<HomeController> logger, ITodoListApiServ
             return this.View(FormConst, model);
         }
 
-        await this.todoListApiService.AddAsync(model.Adapt<TodoListDto>());
-        return this.RedirectToAction(nameof(this.Index), new { view = FormConst });
+        try
+        {
+            await this.todoListApiService.AddAsync(model.Adapt<TodoListDto>());
+            this.TempData["SuccessMessage"] = "To-do list created successfully.";
+            return this.RedirectToAction(nameof(this.Index), new { view = FormConst });
+        }
+        catch (Exception ex)
+        {
+            return WebAppExceptionHandler.HandleException(ex, this.logger, this, FormConst, "Failed to create to-do list.");
+        }
     }
 
     public async Task<IActionResult> EditTodoList(int id)
@@ -74,8 +90,15 @@ public class TodoListController(ILogger<HomeController> logger, ITodoListApiServ
             return this.View();
         }
 
-        var todoList = await this.todoListApiService.GetByIdAsync(id);
-        return this.View(FormConst, todoList.Adapt<TodoListDetailedViewModel>());
+        try
+        {
+            var todoList = await this.todoListApiService.GetByIdAsync(id);
+            return this.View(FormConst, todoList.Adapt<TodoListDetailedViewModel>());
+        }
+        catch (Exception ex)
+        {
+            return WebAppExceptionHandler.HandleException(ex, this.logger, this, "Error", "Unable to load to-do list for editing.");
+        }
     }
 
     [HttpPost]
@@ -88,8 +111,16 @@ public class TodoListController(ILogger<HomeController> logger, ITodoListApiServ
             return this.View(FormConst, model);
         }
 
-        await this.todoListApiService.UpdateAsync(id, model.Adapt<TodoListDto>());
-        return this.RedirectToAction(nameof(this.Index), new { view = FormConst });
+        try
+        {
+            await this.todoListApiService.UpdateAsync(id, model.Adapt<TodoListDto>());
+            this.TempData["SuccessMessage"] = "To-do list updated successfully.";
+            return this.RedirectToAction(nameof(this.Index), new { view = FormConst });
+        }
+        catch (Exception ex)
+        {
+            return WebAppExceptionHandler.HandleException(ex, this.logger, this, FormConst, "Failed to update to-do list.");
+        }
     }
 
     [HttpPost]
@@ -102,8 +133,16 @@ public class TodoListController(ILogger<HomeController> logger, ITodoListApiServ
             return this.View();
         }
 
-        await this.todoListApiService.DeleteAsync(id);
-        return this.RedirectToAction(nameof(this.Index), new { view = FormConst });
+        try
+        {
+            await this.todoListApiService.DeleteAsync(id);
+            this.TempData["SuccessMessage"] = "To-do list deleted successfully.";
+            return this.RedirectToAction(nameof(this.Index), new { view = FormConst });
+        }
+        catch (Exception ex)
+        {
+            return WebAppExceptionHandler.HandleException(ex, this.logger, this, "Error", "Failed to delete to-do list.");
+        }
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

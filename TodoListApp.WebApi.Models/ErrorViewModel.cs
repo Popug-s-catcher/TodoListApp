@@ -1,4 +1,4 @@
-namespace TodoListApp.WebApp.Models;
+namespace TodoListApp.WebApp.ViewModels;
 
 public class ErrorViewModel
 {

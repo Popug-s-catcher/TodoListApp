@@ -1,7 +1,8 @@
-using Azure;
+using System.Net;
 using Mapster;
 using TodoListApp.WebApi.Dto;
 using TodoListApp.WebApp.Services.Interfaces;
+using TodoListApp.WebApp.Services.Validation;
 using TodoListApp.WebApp.WebApiModels;
 
 namespace TodoListApp.WebApp.Services.Implementations;
@@ -11,42 +12,121 @@ public class TodoListApiService(IHttpClientFactory factory)
 {
     private readonly HttpClient httpClient = factory.CreateClient("TodoApi");
 
-    // TODO resolve the logger and error handling
     public async Task<IEnumerable<TodoListDto>> GetAllAsync()
     {
-        var todoLists = await this.httpClient.GetFromJsonAsync<IEnumerable<TodoListWebApiModel>>("api/todolist");
-        return todoLists!.Adapt<IEnumerable<TodoListDto>>();
+        try
+        {
+            var todoLists = await this.httpClient.GetFromJsonAsync<IEnumerable<TodoListWebApiModel>>("api/todolist");
+            return todoLists!.Adapt<IEnumerable<TodoListDto>>();
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new TodoListApiException("Failed to retrieve to-do lists from the API.", (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
+        }
+        catch (TaskCanceledException ex)
+        {
+            throw new TodoListApiException("The request to retrieve to-do lists was canceled or timed out.", 408, ex);
+        }
+        catch (Exception ex)
+        {
+            throw new TodoListApiException("An unexpected error occurred while retrieving to-do lists.", 500, ex);
+        }
     }
 
     public async Task<TodoListDto> GetByIdAsync(int id)
     {
-        var todoList = await this.httpClient.GetFromJsonAsync<TodoListWebApiModel>($"api/todolist/{id}");
-        return todoList!.Adapt<TodoListDto>();
+        try
+        {
+            var todoList = await this.httpClient.GetFromJsonAsync<TodoListWebApiModel>($"api/todolist/{id}");
+            return todoList == null ? throw new TodoListApiException($"To-do list with id {id} not found.", 404) : todoList.Adapt<TodoListDto>();
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new TodoListApiException($"Failed to retrieve to-do list {id}.", (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
+        }
+        catch (TaskCanceledException ex)
+        {
+            throw new TodoListApiException($"Request for to-do list {id} timed out.", 408, ex);
+        }
+        catch (Exception ex)
+        {
+            throw new TodoListApiException($"Unexpected error while fetching to-do list {id}.", 500, ex);
+        }
     }
 
     public async Task<TodoListDto> AddAsync(TodoListDto model)
     {
         ValidateTodoListDto(model);
 
-        var todoListWebApiModel = model.Adapt<TodoListWebApiModel>();
-        var responseTodoList = await this.httpClient.PostAsJsonAsync("api/todolist", todoListWebApiModel);
+        try
+        {
+            var todoListWebApiModel = model.Adapt<TodoListWebApiModel>();
+            var response = await this.httpClient.PostAsJsonAsync("api/todolist", todoListWebApiModel);
+            response.EnsureSuccessStatusCode();
 
-        // checking the appending
-        var createdTodoList = await responseTodoList.Content.ReadFromJsonAsync<TodoListWebApiModel>();
-        return createdTodoList!.Adapt<TodoListDto>();
+            var createdTodoList = await response.Content.ReadFromJsonAsync<TodoListWebApiModel>();
+
+            return createdTodoList == null
+                ? throw new TodoListApiException("API returned empty response after creation.", 500)
+                : createdTodoList.Adapt<TodoListDto>();
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new TodoListApiException("Failed to create to-do list.", (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
+        }
+        catch (TaskCanceledException ex)
+        {
+            throw new TodoListApiException("Create request timed out.", 408, ex);
+        }
+        catch (Exception ex)
+        {
+            throw new TodoListApiException("Unexpected error while creating to-do list.", 500, ex);
+        }
     }
 
     public async Task UpdateAsync(int id, TodoListDto model)
     {
         ValidateTodoListDto(model);
 
-        var todoListWebApiModel = model.Adapt<TodoListWebApiModel>();
-        await this.httpClient.PutAsJsonAsync($"api/todolist/{id}", todoListWebApiModel);
+        try
+        {
+            var todoListWebApiModel = model.Adapt<TodoListWebApiModel>();
+            var response = await this.httpClient.PutAsJsonAsync($"api/todolist/{id}", todoListWebApiModel);
+            response.EnsureSuccessStatusCode();
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new TodoListApiException($"Failed to update to-do list {id}.", (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
+        }
+        catch (TaskCanceledException ex)
+        {
+            throw new TodoListApiException($"Update request for to-do list {id} timed out.", 408, ex);
+        }
+        catch (Exception ex)
+        {
+            throw new TodoListApiException($"Unexpected error while updating to-do list {id}.", 500, ex);
+        }
     }
 
     public async Task DeleteAsync(int id)
     {
-        await this.httpClient.DeleteAsync($"api/todolist/{id}");
+        try
+        {
+            var response = await this.httpClient.DeleteAsync($"api/todolist/{id}");
+            response.EnsureSuccessStatusCode();
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new TodoListApiException($"Failed to delete to-do list {id}.", (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
+        }
+        catch (TaskCanceledException ex)
+        {
+            throw new TodoListApiException($"Delete request for to-do list {id} timed out.", 408, ex);
+        }
+        catch (Exception ex)
+        {
+            throw new TodoListApiException($"Unexpected error while deleting to-do list {id}.", 500, ex);
+        }
     }
 
     private static void ValidateTodoListDto(TodoListDto model)
