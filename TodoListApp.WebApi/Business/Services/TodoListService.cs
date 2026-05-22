@@ -17,6 +17,12 @@ public class TodoListService(IUnitOfWork unitOfWork)
         return todoLists.Adapt<IEnumerable<TodoListDto>>();
     }
 
+    public async Task<IEnumerable<TodoListDto>> GetAllUserListAsync(int userId)
+    {
+        var todoLists = await this.unitOfWork.TodoListRepository.GetAllUserListAsync(userId);
+        return todoLists.Adapt<IEnumerable<TodoListDto>>();
+    }
+
     public async Task<TodoListDto> GetByIdAsync(int id)
     {
         var todoList = await this.unitOfWork.TodoListRepository.GetByIdAsync(id);

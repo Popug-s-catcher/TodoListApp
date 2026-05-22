@@ -70,6 +70,9 @@ public class TodoListController(ILogger<HomeController> logger, ITodoListApiServ
 
         try
         {
+            // TODO TEMPORAL
+            model.OwnerId = HomeController.UserId;
+
             await this.todoListApiService.AddAsync(model.Adapt<TodoListDto>());
             this.TempData["SuccessMessage"] = "To-do list created successfully.";
             return this.RedirectToAction(nameof(this.Index), new { view = FormConst });
@@ -110,6 +113,9 @@ public class TodoListController(ILogger<HomeController> logger, ITodoListApiServ
 
         try
         {
+            // TODO TEMPORAL
+            model.OwnerId = HomeController.UserId;
+
             await this.todoListApiService.UpdateAsync(id, model.Adapt<TodoListDto>());
             this.TempData["SuccessMessage"] = "To-do list updated successfully.";
             return this.RedirectToAction(nameof(this.Index), new { view = FormConst });

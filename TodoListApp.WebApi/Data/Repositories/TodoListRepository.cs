@@ -16,6 +16,15 @@ public class TodoListRepository(TodoListDbContext context)
             .ToListAsync();
     }
 
+    public async Task<IEnumerable<TodoList>> GetAllUserListAsync(int userId)
+    {
+        return await this.context.TodoLists
+            .Where(t =>
+                t.OwnerId == userId ||
+                t.SharedUsers.Any(u => u.Id == userId))
+            .ToListAsync();
+    }
+
     public async Task<TodoList?> GetByIdAsync(int id)
     {
         return await this.context.TodoLists.FindAsync(id);

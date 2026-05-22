@@ -13,7 +13,9 @@ public class TodoList : BaseEntity
 
     public User Owner { get; set; } = null!;
 
-    public ICollection<TaskItem>? Tasks { get; set; }
+    public ICollection<TaskItem> Tasks { get; set; } =
+        [];
 
-    public ICollection<User>? SharedUsers { get; set; }
+    public ICollection<User> SharedUsers { get; set; } =
+        [];
 }

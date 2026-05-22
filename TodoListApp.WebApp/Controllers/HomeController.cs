@@ -10,6 +10,8 @@ namespace TodoListApp.WebApp.Controllers;
 public class HomeController(ITodoListApiService todoListApiService, ITaskItemApiService taskService, ITagApiService tagService)
     : Controller
 {
+    // TODO temporal solution
+    public static readonly int UserId = 2;
     private readonly ITodoListApiService todoListApiService = todoListApiService;
     private readonly ITaskItemApiService taskApiService = taskService;
     private readonly ITagApiService tagApiService = tagService;
@@ -27,7 +29,7 @@ public class HomeController(ITodoListApiService todoListApiService, ITaskItemApi
         switch (view)
         {
             case "TodoLists":
-                var todoLists = await this.todoListApiService.GetAllAsync();
+                var todoLists = await this.todoListApiService.GetAllUserListAsync(UserId);
                 if (!string.IsNullOrWhiteSpace(searchTerm))
                 {
                     todoLists = todoLists.Where(t => t.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||

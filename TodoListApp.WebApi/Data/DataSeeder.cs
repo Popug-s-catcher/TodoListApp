@@ -64,7 +64,7 @@ public class DataSeeder(TodoListDbContext db)
                     TodoListId = todoLists[0].Id,
                     Title = "Review code",
                     Description = "Review pull requests",
-                    Status = "Pending",
+                    Status = "NotStarted",
                     DueDate = DateTime.UtcNow.AddDays(1),
                     AssignedUserId = users[2].Id,
                     CreatedAt = DateTime.UtcNow,
@@ -74,7 +74,7 @@ public class DataSeeder(TodoListDbContext db)
                     TodoListId = todoLists[1].Id,
                     Title = "Buy groceries",
                     Description = "Milk, eggs, bread",
-                    Status = "Todo",
+                    Status = "Completed",
                     DueDate = DateTime.UtcNow.AddDays(2),
                     AssignedUserId = users[1].Id,
                     CreatedAt = DateTime.UtcNow,
@@ -110,6 +110,53 @@ public class DataSeeder(TodoListDbContext db)
             };
 
             await db.Comments.AddRangeAsync(comments);
+            await db.SaveChangesAsync();
+
+            // TodoList.Tasks
+            foreach (var task in tasks)
+            {
+                var parentList = todoLists.FirstOrDefault(l => l.Id == task.TodoListId);
+                parentList?.Tasks.Add(task);
+            }
+
+            // TaskItem.Tags & Tag.RelatedTasks
+            tasks[0].Tags.Add(tags[0]);
+            tasks[1].Tags.Add(tags[1]);
+            tasks[2].Tags.Add(tags[2]);
+
+            // Tasks to Tag.RelatedTasks
+            tags[0].RelatedTasks.Add(tasks[0]);
+            tags[1].RelatedTasks.Add(tasks[1]);
+            tags[2].RelatedTasks.Add(tasks[2]);
+
+            // User.AssignedTasks
+            users[1].AssignedTasks.Add(tasks[0]);
+            users[2].AssignedTasks.Add(tasks[1]);
+            users[1].AssignedTasks.Add(tasks[2]);
+
+            // User.Comments
+            users[0].Comments.Add(comments[0]);
+            users[1].Comments.Add(comments[1]);
+            users[1].Comments.Add(comments[2]);
+
+            foreach (var task in tasks)
+            {
+                var list = todoLists.First(l => l.Id == task.TodoListId);
+                var assignedUser = users.First(u => u.Id == task.AssignedUserId);
+
+                // Avoid duplicate sharing (the owner already has access implicitly, but we may still add them if needed)
+                if (!list.SharedUsers.Contains(assignedUser))
+                {
+                    list.SharedUsers.Add(assignedUser);
+                }
+
+                // Also maintain the inverse side (User.SharedLists)
+                if (!assignedUser.SharedLists.Contains(list))
+                {
+                    assignedUser.SharedLists.Add(list);
+                }
+            }
+
             await db.SaveChangesAsync();
         }
     }

@@ -33,6 +33,27 @@ public class TodoListApiService(IHttpClientFactory factory)
         }
     }
 
+    public async Task<IEnumerable<TodoListDto>> GetAllUserListAsync(int userId)
+    {
+        try
+        {
+            var todoLists = await this.httpClient.GetFromJsonAsync<IEnumerable<TodoListWebApiModel>>($"api/todolist/user-lists/{userId}");
+            return todoLists!.Adapt<IEnumerable<TodoListDto>>();
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new TodoListApiException("Failed to retrieve to-do lists from the API.", (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
+        }
+        catch (TaskCanceledException ex)
+        {
+            throw new TodoListApiException("The request to retrieve to-do lists was canceled or timed out.", 408, ex);
+        }
+        catch (Exception ex)
+        {
+            throw new TodoListApiException("An unexpected error occurred while retrieving to-do lists.", 500, ex);
+        }
+    }
+
     public async Task<TodoListDto> GetByIdAsync(int id)
     {
         try

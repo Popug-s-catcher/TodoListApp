@@ -11,12 +11,9 @@ namespace TodoListApp.WebApi.Client.Controllers;
 public class TodoListController(ILogger<TodoListController> logger, ITodoListService todoListService)
     : ControllerBase
 {
-    private static readonly int OwnerId = 1;
-
     private readonly ILogger<TodoListController> logger = logger;
     private readonly ITodoListService todoListService = todoListService;
 
-    // TODO GET all for user
     [HttpGet]
     public async Task<ActionResult<IEnumerable<TodoListWebApiModel>>> GetAllAsync()
     {
@@ -31,6 +28,24 @@ public class TodoListController(ILogger<TodoListController> logger, ITodoListSer
         var listsWebApi = listsDto.Adapt<IEnumerable<TodoListWebApiModel>>();
 
         this.logger.LogInformation("Found {ListCount} todo-lists", listsWebApi.Count());
+        return this.Ok(listsWebApi);
+    }
+
+    [HttpGet]
+    [Route("user-lists/{userId:int}")]
+    public async Task<ActionResult<IEnumerable<TodoListWebApiModel>>> GetAllUserListAsync(int userId)
+    {
+        var listsDto = await this.todoListService.GetAllUserListAsync(userId);
+
+        if (listsDto == null)
+        {
+            this.logger.LogWarning("No user's (UserId:{Id}) to-do-lists were found :(", userId);
+            return this.NotFound();
+        }
+
+        var listsWebApi = listsDto.Adapt<IEnumerable<TodoListWebApiModel>>();
+
+        this.logger.LogInformation("Found {ListCount} to-do-lists related to user with an ID {Id}", listsWebApi.Count(), userId);
         return this.Ok(listsWebApi);
     }
 
@@ -57,9 +72,6 @@ public class TodoListController(ILogger<TodoListController> logger, ITodoListSer
     {
         try
         {
-            // TODO temporal
-            model.OwnerId = OwnerId;
-
             var listDto = model.Adapt<TodoListDto>();
             var listRespose = await this.todoListService.AddAsync(listDto);
 
@@ -83,9 +95,6 @@ public class TodoListController(ILogger<TodoListController> logger, ITodoListSer
 
         try
         {
-            // TODO temporal
-            model.OwnerId = OwnerId;
-
             var listDto = model.Adapt<TodoListDto>();
             await this.todoListService.UpdateAsync(listDto);
 

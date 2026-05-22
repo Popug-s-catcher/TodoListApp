@@ -21,11 +21,19 @@ else
 							<p class="card-text text-muted small">@item.Description</p>
 						</a>
 						<div>
-							<a href="@Url.Action("Edit", "TodoList", new { id = item.Id })" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i> Edit</a>
-							<form method="post" action="@Url.Action("Delete", "TodoList", new { id = item.Id })" style="display:inline;">
-								@Html.AntiForgeryToken()
-								<button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?');"><i class="fas fa-trash"></i> Delete</button>
-							</form>
+							<!-- HARDCODED TEMPORAL -->
+							@if (item.OwnerId == 2)
+							{
+								<a href="@Url.Action("Edit", "TodoList", new { id = item.Id })" class="btn btn-sm btn-warning">
+									<i class="fas fa-edit"></i> Edit
+								</a>
+								<form method="post" action="@Url.Action("Delete", "TodoList", new { id = item.Id })" style="display:inline;">
+									@Html.AntiForgeryToken()
+									<button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?');">
+										<i class="fas fa-trash"></i> Delete
+									</button>
+								</form>
+							}
 						</div>
 					</div>
 				</div>

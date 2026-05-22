@@ -4,4 +4,5 @@ namespace TodoListApp.WebApi.Business.Interfaces;
 
 public interface ITodoListService : IModelService<TodoListDto>
 {
+    Task<IEnumerable<TodoListDto>> GetAllUserListAsync(int userId);
 }
