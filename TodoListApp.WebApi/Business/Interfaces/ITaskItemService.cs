@@ -6,5 +6,5 @@ public interface ITaskItemService : IModelService<TaskItemDto>
 {
     Task<TaskItemDto> GetByIdDetailedAsync(int id);
 
-    Task<IEnumerable<TaskItemDto?>> GetAllAssignedTasksAsync(int userId);
+    Task<IEnumerable<TaskItemDto?>> GetAllAssignedTasksFilteredAsync(int userId, FilterTaskDto filter);
 }

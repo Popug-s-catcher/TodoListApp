@@ -6,5 +6,5 @@ public interface ITaskItemRepository : IRepository<TaskItem>
 {
     Task<TaskItem?> GetByIdDetailedAsync(int id);
 
-    Task<IEnumerable<TaskItem?>> GetAllAssignedTasksAsync(int userId);
+    Task<IEnumerable<TaskItem?>> GetAllAssignedTasksFilteredAsync(int userId, string? statusFilter, string? orderingField);
 }

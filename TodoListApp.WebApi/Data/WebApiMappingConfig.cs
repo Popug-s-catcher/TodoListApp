@@ -64,5 +64,8 @@ public class WebApiMappingConfig
 
         TypeAdapterConfig<TagDto, TagWebApiModel>.NewConfig();
         TypeAdapterConfig<TagWebApiModel, TagDto>.NewConfig();
+
+        TypeAdapterConfig<FilterTaskDto, FilterTaskWebApiModel>.NewConfig();
+        TypeAdapterConfig<FilterTaskWebApiModel, FilterTaskDto>.NewConfig();
     }
 }

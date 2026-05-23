@@ -31,11 +31,12 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemSer
         return this.Ok(tasksWebApi);
     }
 
-    [HttpGet]
-    [Route("assigned/{id:int}")]
-    public async Task<ActionResult<IEnumerable<TaskItemWebApiModel>>> GetAllAssignedTasksAsync(int id)
+    [HttpPost]
+    [Route("assigned/{userId:int}")]
+    public async Task<ActionResult<IEnumerable<TaskItemWebApiModel>>> GetAllAssignedTasksFilteredAsync(int userId, FilterTaskWebApiModel filterModel)
     {
-        var tasksDto = await this.taskItemService.GetAllAssignedTasksAsync(id);
+        var filter = filterModel.Adapt<FilterTaskDto>();
+        var tasksDto = await this.taskItemService.GetAllAssignedTasksFilteredAsync(userId, filter);
 
         if (tasksDto == null)
         {

@@ -7,6 +7,14 @@ namespace TodoListApp.WebApi.Data.Repositories;
 public class TaskItemRepository(TodoListDbContext context)
     : ITaskItemRepository
 {
+    #region StatusFilter
+    public static readonly string Completed = "Completed";
+    public static readonly string Active = "Active";
+    #endregion
+    #region OrderingField
+    public static readonly string Title = "Title";
+    public static readonly string DueDate = "DueDate";
+    #endregion
     private readonly TodoListDbContext context = context;
 
     public async Task<IEnumerable<TaskItem?>> GetAllAsync()
@@ -16,12 +24,43 @@ public class TaskItemRepository(TodoListDbContext context)
             .ToListAsync();
     }
 
-    public async Task<IEnumerable<TaskItem?>> GetAllAssignedTasksAsync(int userId)
+    public async Task<IEnumerable<TaskItem?>> GetAllAssignedTasksFilteredAsync(int userId, string? statusFilter, string? orderingField)
     {
-        return await this.context.TaskItems
-            .Select(p => p)
-            .Where(p => p.AssignedUserId == userId)
-            .ToListAsync();
+        var query = this.context.TaskItems.Where(p => p.AssignedUserId == userId);
+
+        if (statusFilter != null)
+        {
+            if (statusFilter.Equals(Active, StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(p => p.Status != Completed);
+            }
+            else
+            {
+                query = query.Where(p => p.Status == statusFilter);
+            }
+        }
+
+        if (orderingField != null)
+        {
+            if (orderingField.Equals(Title, StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.OrderBy(p => p.Title).ThenBy(p => p.CreatedAt);
+            }
+            else if (orderingField.Equals(DueDate, StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.OrderBy(p => p.DueDate).ThenBy(p => p.CreatedAt);
+            }
+            else
+            {
+                query = query.OrderBy(p => p.CreatedAt);
+            }
+        }
+        else
+        {
+            query = query.OrderBy(p => p.CreatedAt);
+        }
+
+        return await query.ToListAsync();
     }
 
     public async Task<TaskItem?> GetByIdAsync(int id)

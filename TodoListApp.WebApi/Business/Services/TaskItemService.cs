@@ -17,9 +17,9 @@ public class TaskItemService(IUnitOfWork unitOfWork)
         return taskItems.Adapt<IEnumerable<TaskItemDto>>();
     }
 
-    public async Task<IEnumerable<TaskItemDto?>> GetAllAssignedTasksAsync(int userId)
+    public async Task<IEnumerable<TaskItemDto?>> GetAllAssignedTasksFilteredAsync(int userId, FilterTaskDto filter)
     {
-        var taskItems = await this.unitOfWork.TaskItemRepository.GetAllAssignedTasksAsync(userId);
+        var taskItems = await this.unitOfWork.TaskItemRepository.GetAllAssignedTasksFilteredAsync(userId, filter.StatusFilter, filter.SortingField);
         return taskItems.Adapt<IEnumerable<TaskItemDto>>();
     }
 
