@@ -97,7 +97,8 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
         try
         {
             model.CreatedAt = DateTime.Now;
-            model.Status = TaskStatus.NotStarted.ToString();
+            model.Status = TaskStatusExtensions.ToDisplayString(TaskStatus.NotStarted);
+
             await this.taskItemApiService.AddAsync(model.Adapt<TaskItemDto>());
             this.TempData["SuccessMessage"] = "Task created successfully.";
             return this.RedirectToAction("TodoListDetails", "TodoList", new { id = model.TodoListId });
@@ -175,12 +176,43 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
             return WebAppExceptionHandler.HandleException(ex, this.logger, this, "Error", "Failed to delete task.");
         }
     }
-}
 
-// Might be useful later
-public enum TaskStatus
-{
-    NotStarted = 1,
-    InProgress = 2,
-    Completed = 3,
+    [HttpPost("UpdateStatus")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateStatus(int id, string newStatus, string returnUrl = null)
+    {
+        try
+        {
+            var taskDto = await this.taskItemApiService.GetByIdAsync(id);
+            if (taskDto == null)
+            {
+                this.TempData["ErrorMessage"] = "Task not found.";
+                return this.RedirectToLocal(returnUrl);
+            }
+
+            taskDto.Status = newStatus;
+            await this.taskItemApiService.UpdateAsync(id, taskDto);
+
+            this.TempData["SuccessMessage"] = "Status updated successfully.";
+        }
+        catch (Exception ex)
+        {
+            this.logger.LogError(ex, "Failed to update status for task {TaskId}", id);
+            return WebAppExceptionHandler.HandleException(ex, this.logger, this, "Error", "Failed to update status.");
+        }
+
+        return this.RedirectToLocal(returnUrl);
+    }
+
+    private IActionResult RedirectToLocal(string returnUrl)
+    {
+        if (!string.IsNullOrEmpty(returnUrl) && this.Url.IsLocalUrl(returnUrl))
+        {
+            return this.Redirect(returnUrl);
+        }
+        else
+        {
+            return this.RedirectToAction("Index", "Home", new { view = "AssignedTasks" });
+        }
+    }
 }

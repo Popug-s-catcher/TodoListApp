@@ -1,4 +1,10 @@
 @model List<TaskItemViewModel>
+@{
+	// Retrieve current search term and view from ViewData or context
+	var currentSearchTerm = ViewContext.HttpContext.Request.Query["searchTerm"].ToString();
+	var currentView = ViewContext.HttpContext.Request.Query["view"].ToString();
+	if (string.IsNullOrEmpty(currentView)) currentView = "AssignedTasks";
+}
 
 @if (!Model.Any())
 {
@@ -12,22 +18,60 @@ else
 			bool isOverdue = item.DueDate.HasValue &&
 							 item.DueDate.Value < DateTime.Now &&
 							 item.Status != "Completed";
+
 			<div class="col-md-6 mb-3">
-				<div class="card">
+				<div class="card @(isOverdue ? "card-overdue" : "")">
 					<div class="card-body">
-						<li class="list-group-item @(isOverdue ? "list-group-item-warning" : "")">
+						<h5 class="card-title">
 							<a href="@Url.Action("Details", "TaskItem", new { id = item.Id })" class="text-decoration-none">
-								<h5 class="card-title">@item.Title</h5> - @item.Status
-								<br />
-								<small>Deadline: @item.DueDate.ToString()</small>
+								@item.Title
 							</a>
-							<div class="mt-2">
-								<a href="@Url.Action("Status", "TaskItem", new { id = item.Id })" class="btn btn-sm btn-warning">
-									<i class="fas fa-edit"></i>
-									Change status
-								</a>
-							</div>
-						</li>
+						</h5>
+						<div class="mb-2">
+							<span class="badge bg-secondary">@item.Status</span>
+							<small class="text-muted ms-2">
+								Deadline: @(item.DueDate?.ToString("yyyy-MM-dd HH:mm") ?? "Not set")
+							</small>
+						</div>
+
+						<form method="post" action="@Url.Action("UpdateStatus", "TaskItem")" class="mt-2 d-flex align-items-center gap-2">
+							@Html.AntiForgeryToken()
+							<input type="hidden" name="id" value="@item.Id" />
+							<input type="hidden" name="returnUrl" value="@Url.Action("Index", "Home", new { view = currentView, searchTerm = currentSearchTerm })" />
+
+							<select name="newStatus" class="form-select form-select-sm" style="width: auto;">
+								@if (item.Status == "Not Started")
+								{
+									<option value="Not Started" selected>Not Started</option>
+								}
+								else
+								{
+									<option value="Not Started">Not Started</option>
+								}
+
+								@if (item.Status == "In Progress")
+								{
+									<option value="In Progress" selected>In Progress</option>
+								}
+								else
+								{
+									<option value="In Progress">In Progress</option>
+								}
+
+								@if (item.Status == "Completed")
+								{
+									<option value="Completed" selected>Completed</option>
+								}
+								else
+								{
+									<option value="Completed">Completed</option>
+								}
+							</select>
+
+							<button type="submit" class="btn btn-sm btn-primary">
+								<i class="fas fa-save"></i> Update
+							</button>
+						</form>
 					</div>
 				</div>
 			</div>
