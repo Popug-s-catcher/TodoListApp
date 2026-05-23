@@ -59,6 +59,56 @@ public class TaskItemApiService(IHttpClientFactory factory)
         }
     }
 
+    public async Task<IEnumerable<TaskItemDto>> SearchAsync(int userId, SearchDto searchModel)
+    {
+        try
+        {
+            var searchWebApiModel = searchModel.Adapt<SearchWebApiModel>();
+            var response = await this.httpClient.PostAsJsonAsync($"api/taskitem/search/{userId}", searchWebApiModel);
+            response.EnsureSuccessStatusCode();
+
+            var taskItems = await response.Content.ReadFromJsonAsync<IEnumerable<TaskItemWebApiModel>>();
+            return taskItems!.Adapt<IEnumerable<TaskItemDto>>();
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new TodoListApiException("Failed to search tasks.", (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
+        }
+        catch (TaskCanceledException ex)
+        {
+            throw new TodoListApiException("Search request timed out.", 408, ex);
+        }
+        catch (Exception ex)
+        {
+            throw new TodoListApiException("Unexpected error while searching tasks.", 500, ex);
+        }
+    }
+
+    public async Task<IEnumerable<TaskItemDto>> SearchByTodoListAsync(int todoListId, SearchDto searchModel)
+    {
+        try
+        {
+            var searchWebApiModel = searchModel.Adapt<SearchWebApiModel>();
+            var response = await this.httpClient.PostAsJsonAsync($"api/taskitem/search-by-todoList/{todoListId}", searchWebApiModel);
+            response.EnsureSuccessStatusCode();
+
+            var taskItems = await response.Content.ReadFromJsonAsync<IEnumerable<TaskItemWebApiModel>>();
+            return taskItems!.Adapt<IEnumerable<TaskItemDto>>();
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new TodoListApiException("Failed to search tasks.", (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
+        }
+        catch (TaskCanceledException ex)
+        {
+            throw new TodoListApiException("Search request timed out.", 408, ex);
+        }
+        catch (Exception ex)
+        {
+            throw new TodoListApiException("Unexpected error while searching tasks.", 500, ex);
+        }
+    }
+
     public async Task<TaskItemDto> GetByIdAsync(int id)
     {
         try

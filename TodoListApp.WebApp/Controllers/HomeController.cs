@@ -23,7 +23,9 @@ public class HomeController(ITodoListApiService todoListApiService, ITaskItemApi
         string view = "TodoLists",
         string searchTerm = null!,
         string? statusFilter = null,
-        string? sortingField = null)
+        string? sortingField = null,
+        string? searchCriterion = null,
+        string? searchValue = null)
     {
         var model = new DashboardViewModel
         {
@@ -49,20 +51,66 @@ public class HomeController(ITodoListApiService todoListApiService, ITaskItemApi
                     statusFilter = TaskStatusExtensions.Active;
                 }
 
-                var filterStatus = statusFilter == "All" ? null : statusFilter;
+                IEnumerable<TaskItemDto> tasks;
 
-                // TODO HARDCODE
-                var filterDto = new FilterTaskDto
+                if (!string.IsNullOrEmpty(searchValue) && !string.IsNullOrEmpty(searchCriterion))
                 {
-                    StatusFilter = filterStatus,
-                    SortingField = sortingField
-                };
+                    var searchModel = new SearchDto();
+                    switch (searchCriterion)
+                    {
+                        case "Title":
+                            searchModel.Title = searchValue;
+                            break;
+                        case "CreatedAt":
+                            if (DateTime.TryParse(searchValue, out var created))
+                            {
+                                searchModel.CreatedAt = created;
+                            }
 
-                var tasks = await this.taskApiService.GetAllAssignedTasksFilteredAsync(UserId, filterDto);
-                if (!string.IsNullOrWhiteSpace(searchTerm))
+                            break;
+                        case "DueDate":
+                            if (DateTime.TryParse(searchValue, out var due))
+                            {
+                                searchModel.DueDate = due;
+                            }
+
+                            break;
+                        default:
+                            break;
+                    }
+
+                    tasks = await this.taskApiService.SearchAsync(UserId, searchModel);
+
+                    if (!string.IsNullOrEmpty(statusFilter))
+                    {
+                        if (statusFilter.Equals(TaskStatusExtensions.Active, StringComparison.OrdinalIgnoreCase))
+                        {
+                            tasks = tasks.Where(t => t.Status != TaskStatusExtensions.Completed);
+                        }
+                        else if (statusFilter != "All")
+                        {
+                            tasks = tasks.Where(t => t.Status == statusFilter);
+                        }
+                    }
+
+                    if (!string.IsNullOrEmpty(sortingField))
+                    {
+                        tasks = sortingField == "Title"
+                            ? tasks.OrderBy(t => t.Title)
+                            : sortingField == "DueDate"
+                                ? tasks.OrderBy(t => t.DueDate)
+                                : tasks.OrderBy(t => t.CreatedAt);
+                    }
+                    else
+                    {
+                        tasks = tasks.OrderBy(t => t.CreatedAt);
+                    }
+                }
+                else
                 {
-                    tasks = tasks.Where(t => t.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
-                                            (t.Description?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false));
+                    // No search – use existing filter API
+                    var filterDto = new FilterTaskDto { StatusFilter = statusFilter == "All" ? null : statusFilter, SortingField = sortingField };
+                    tasks = await this.taskApiService.GetAllAssignedTasksFilteredAsync(UserId, filterDto);
                 }
 
                 model.AssignedTasks = tasks.Adapt<List<TaskItemViewModel>>();

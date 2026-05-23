@@ -63,6 +63,41 @@ public class TaskItemRepository(TodoListDbContext context)
         return await query.ToListAsync();
     }
 
+    public async Task<IEnumerable<TaskItem?>> SearchAsync(int? userId, int? todoListId, string? title, DateTime? createdAt, DateTime? dueDate)
+    {
+        var query = this.context.TaskItems.AsQueryable();
+
+        if (userId.HasValue)
+        {
+            query = query.Where(t => t.AssignedUserId == userId.Value);
+        }
+        else if (todoListId.HasValue)
+        {
+            query = query.Where(t => t.TodoListId == todoListId.Value);
+        }
+
+        if (!string.IsNullOrEmpty(title))
+        {
+            query = query.Where(t => t.Title.Contains(title));
+        }
+        else if (createdAt.HasValue)
+        {
+            var startDate = createdAt.Value.Date;
+            var endDate = startDate.AddDays(1);
+            query = query.Where(t => t.CreatedAt >= startDate && t.CreatedAt < endDate);
+        }
+        else if (dueDate.HasValue)
+        {
+            var startDate = dueDate.Value.Date;
+            var endDate = startDate.AddDays(1);
+            query = query.Where(t => t.DueDate.HasValue && t.DueDate.Value >= startDate && t.DueDate.Value < endDate);
+        }
+
+        query = query.OrderBy(t => t.CreatedAt);
+
+        return await query.ToListAsync();
+    }
+
     public async Task<TaskItem?> GetByIdAsync(int id)
     {
         return await this.context.TaskItems.FindAsync(id);

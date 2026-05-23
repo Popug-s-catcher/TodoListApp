@@ -28,6 +28,9 @@ public class WebAppMappingConfig
         TypeAdapterConfig<FilterTaskDto, FilterTaskWebApiModel>.NewConfig();
         TypeAdapterConfig<FilterTaskWebApiModel, FilterTaskDto>.NewConfig();
 
+        TypeAdapterConfig<SearchDto, SearchWebApiModel>.NewConfig();
+        TypeAdapterConfig<SearchWebApiModel, SearchDto>.NewConfig();
+
         // DTO <-> ViewModel
         TypeAdapterConfig<TagDto, TagViewModel>.NewConfig()
             .Ignore(dest => dest.Id)

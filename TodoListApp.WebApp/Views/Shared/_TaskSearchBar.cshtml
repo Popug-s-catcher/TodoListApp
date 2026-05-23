@@ -1,0 +1,39 @@
+@{
+	var currentCriterion = Context.Request.Query["searchCriterion"].ToString();
+	if (string.IsNullOrEmpty(currentCriterion)) currentCriterion = "Title";
+	var currentValue = Context.Request.Query["searchValue"].ToString();
+}
+
+<div class="card mb-4">
+	<div class="card-body">
+		<form method="get" class="row g-3 align-items-end">
+			@foreach (var key in Context.Request.Query.Keys)
+			{
+				if (key != "searchCriterion" && key != "searchValue")
+				{
+					<input type="hidden" name="@key" value="@Context.Request.Query[key]" />
+				}
+			}
+
+			<div class="col-md-4">
+				<label class="form-label">Search by</label>
+				<select name="searchCriterion" class="form-select">
+					<option value="Title" selected="@(currentCriterion == "Title")">Title (contains)</option>
+					<option value="CreatedAt" selected="@(currentCriterion == "CreatedAt")">Created At (exact date)</option>
+					<option value="DueDate" selected="@(currentCriterion == "DueDate")">Due Date (exact date)</option>
+				</select>
+			</div>
+			<div class="col-md-6">
+				<label class="form-label">Value</label>
+				<input type="text" name="searchValue" value="@currentValue" class="form-control" placeholder="Enter text or date (YYYY-MM-DD)" />
+			</div>
+			<div class="col-md-2">
+				<button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i> Search</button>
+				@if (!string.IsNullOrEmpty(currentValue))
+				{
+					<a href="@Url.Action(ViewContext.RouteData.Values["action"]?.ToString(), ViewContext.RouteData.Values["controller"]?.ToString(), Context.Request.Query.Where(q => q.Key != "searchCriterion" && q.Key != "searchValue").ToDictionary(q => q.Key, q => q.Value.ToString()))" class="btn btn-outline-secondary w-100 mt-2">Clear</a>
+				}
+			</div>
+		</form>
+	</div>
+</div>

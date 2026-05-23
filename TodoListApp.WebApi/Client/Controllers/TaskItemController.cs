@@ -2,6 +2,7 @@ using Mapster;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.WebApi.Business.Interfaces;
 using TodoListApp.WebApi.Dto;
+using TodoListApp.WebApi.Entities;
 using TodoListApp.WebApp.WebApiModels;
 
 namespace TodoListApp.WebApi.Client.Controllers;
@@ -37,6 +38,44 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemSer
     {
         var filter = filterModel.Adapt<FilterTaskDto>();
         var tasksDto = await this.taskItemService.GetAllAssignedTasksFilteredAsync(userId, filter);
+
+        if (tasksDto == null)
+        {
+            this.logger.LogWarning("No tasks were found :(");
+            return this.NotFound();
+        }
+
+        var tasksWebApi = tasksDto.Adapt<IEnumerable<TaskItemWebApiModel>>();
+
+        this.logger.LogInformation("Found {ListCount} tasks", tasksWebApi.Count());
+        return this.Ok(tasksWebApi);
+    }
+
+    [HttpPost]
+    [Route("search/{userId:int}")]
+    public async Task<ActionResult<IEnumerable<TaskItemWebApiModel>>> SearchAsync(int userId, SearchWebApiModel searchModel)
+    {
+        var search = searchModel.Adapt<SearchDto>();
+        var tasksDto = await this.taskItemService.SearchAsync(userId, null, search);
+
+        if (tasksDto == null)
+        {
+            this.logger.LogWarning("No tasks were found :(");
+            return this.NotFound();
+        }
+
+        var tasksWebApi = tasksDto.Adapt<IEnumerable<TaskItemWebApiModel>>();
+
+        this.logger.LogInformation("Found {ListCount} tasks", tasksWebApi.Count());
+        return this.Ok(tasksWebApi);
+    }
+
+    [HttpPost]
+    [Route("search-by-todoList/{todoListId:int}")]
+    public async Task<ActionResult<IEnumerable<TaskItemWebApiModel>>> SearchByTodoListAsync(int todoListId, SearchWebApiModel searchModel)
+    {
+        var search = searchModel.Adapt<SearchDto>();
+        var tasksDto = await this.taskItemService.SearchAsync(null, todoListId, search);
 
         if (tasksDto == null)
         {

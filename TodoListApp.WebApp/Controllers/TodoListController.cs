@@ -3,25 +3,31 @@ using Mapster;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.WebApi.Dto;
 using TodoListApp.WebApp.Controllers.Validation;
+using TodoListApp.WebApp.Services.Implementations;
 using TodoListApp.WebApp.Services.Interfaces;
 using TodoListApp.WebApp.ViewModels;
+using TodoListApp.WebApp.WebApiModels;
 
 namespace TodoListApp.WebApp.Controllers;
 
 [Route("TodoList")]
-public class TodoListController(ILogger<TodoListController> logger, ITodoListApiService todoListApiService)
+public class TodoListController(ILogger<TodoListController> logger, ITodoListApiService todoListApiService, ITaskItemApiService taskItemApiService)
     : Controller
 {
     private const string FormConst = "TodoListForm";
     private readonly ILogger<TodoListController> logger = logger;
     private readonly ITodoListApiService todoListApiService = todoListApiService;
+    private readonly ITaskItemApiService taskItemApiService = taskItemApiService;
 
     [HttpGet("")]
     [HttpGet("Index")]
     public IActionResult Index() => this.RedirectToAction("Index", "Home", new { view = "TodoLists" });
 
     [HttpGet("Details/{id:int}")]
-    public async Task<IActionResult> TodoListDetails(int id)
+    public async Task<IActionResult> TodoListDetails(
+        int id,
+        string? searchCriterion = null,
+        string? searchValue = null)
     {
         if (!this.ModelState.IsValid)
         {
@@ -30,19 +36,44 @@ public class TodoListController(ILogger<TodoListController> logger, ITodoListApi
 
         try
         {
-            var todoList = await this.todoListApiService.GetByIdDetailedAsync(id);
-
-            var model = todoList.Adapt<TodoListDetailedViewModel>();
-
-            model.Tasks =
-                [];
-
-            if (todoList.Tasks != null)
+            TodoListDetailedViewModel model;
+            if (!string.IsNullOrEmpty(searchValue) && !string.IsNullOrEmpty(searchCriterion))
             {
-                foreach (var taskItem in todoList.Tasks)
+                // Use search API for tasks inside this to-do list
+                var searchModel = new SearchDto();
+                switch (searchCriterion)
                 {
-                    model.Tasks.Add(taskItem.Adapt<TaskItemViewModel>());
+                    case "Title":
+                        searchModel.Title = searchValue;
+                        break;
+                    case "CreatedAt":
+                        if (DateTime.TryParse(searchValue, out var created))
+                        {
+                            searchModel.CreatedAt = created;
+                        }
+
+                        break;
+                    case "DueDate":
+                        if (DateTime.TryParse(searchValue, out var due))
+                        {
+                            searchModel.DueDate = due;
+                        }
+
+                        break;
+                    default:
+                        break;
                 }
+
+                var taskDtos = await this.taskItemApiService.SearchByTodoListAsync(id, searchModel);
+                model = (await this.todoListApiService.GetByIdDetailedAsync(id)).Adapt<TodoListDetailedViewModel>();
+                model.Tasks = taskDtos.Adapt<List<TaskItemViewModel>>();
+            }
+            else
+            {
+                // No search – get full to-do list with all tasks
+                var todoList = await this.todoListApiService.GetByIdDetailedAsync(id);
+                model = todoList.Adapt<TodoListDetailedViewModel>();
+                model.Tasks = todoList.Tasks?.Adapt<List<TaskItemViewModel>>() ?? [];
             }
 
             return this.View(model);

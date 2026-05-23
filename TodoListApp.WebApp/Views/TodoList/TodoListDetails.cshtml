@@ -12,6 +12,8 @@
 <h2>@Model.Title</h2>
 <p class="lead">@Model.Description</p>
 
+<partial name="_TaskSearchBar" />
+
 <h3>Tasks</h3>
 <div class="mb-3">
 	<a href="@Url.Action("Create", "TaskItem", new { todoListId = Model.Id, assignedUserId = Model.OwnerId, returnUrl = currentUrl })" class="btn btn-success">
