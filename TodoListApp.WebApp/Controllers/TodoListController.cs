@@ -1,12 +1,11 @@
 using System.Diagnostics;
+using System.Globalization;
 using Mapster;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.WebApi.Dto;
 using TodoListApp.WebApp.Controllers.Validation;
-using TodoListApp.WebApp.Services.Implementations;
 using TodoListApp.WebApp.Services.Interfaces;
 using TodoListApp.WebApp.ViewModels;
-using TodoListApp.WebApp.WebApiModels;
 
 namespace TodoListApp.WebApp.Controllers;
 
@@ -47,14 +46,14 @@ public class TodoListController(ILogger<TodoListController> logger, ITodoListApi
                         searchModel.Title = searchValue;
                         break;
                     case "CreatedAt":
-                        if (DateTime.TryParse(searchValue, out var created))
+                        if (DateTime.TryParse(searchValue, CultureInfo.InvariantCulture, out var created))
                         {
                             searchModel.CreatedAt = created;
                         }
 
                         break;
                     case "DueDate":
-                        if (DateTime.TryParse(searchValue, out var due))
+                        if (DateTime.TryParse(searchValue, CultureInfo.InvariantCulture, out var due))
                         {
                             searchModel.DueDate = due;
                         }
@@ -73,7 +72,8 @@ public class TodoListController(ILogger<TodoListController> logger, ITodoListApi
                 // No search – get full to-do list with all tasks
                 var todoList = await this.todoListApiService.GetByIdDetailedAsync(id);
                 model = todoList.Adapt<TodoListDetailedViewModel>();
-                model.Tasks = todoList.Tasks?.Adapt<List<TaskItemViewModel>>() ?? [];
+                model.Tasks = todoList.Tasks?.Adapt<List<TaskItemViewModel>>() ??
+                    [];
             }
 
             return this.View(model);

@@ -13,6 +13,7 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
 {
     private const string FormConst = "TaskItemForm";
     private const string SuccessMessage = "SuccessMessage";
+    private const string Error = "Error";
     private readonly ILogger<TaskItemController> logger = logger;
     private readonly ITaskItemApiService taskItemApiService = taskItemApiService;
 
@@ -61,7 +62,7 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
         }
         catch (Exception ex)
         {
-            return WebAppExceptionHandler.HandleException(ex, this.logger, this, "Error", "Unable to load task details.");
+            return WebAppExceptionHandler.HandleException(ex, this.logger, this, Error, "Unable to load task details.");
         }
     }
 
@@ -135,7 +136,7 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
         }
         catch (Exception ex)
         {
-            return WebAppExceptionHandler.HandleException(ex, this.logger, this, "Error", "Unable to load task for editing.");
+            return WebAppExceptionHandler.HandleException(ex, this.logger, this, Error, "Unable to load task for editing.");
         }
     }
 
@@ -190,10 +191,7 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
         }
         catch (Exception ex)
         {
-            //this.logger.LogError(ex, "Failed to delete task.");
-            //this.TempData["ErrorMessage"] = "Failed to delete task.";
-            //return this.RedirectToAction(nameof(this.Index), new { view = FormConst });
-            return WebAppExceptionHandler.HandleException(ex, this.logger, this, "Error", "Failed to delete task.");
+            return WebAppExceptionHandler.HandleException(ex, this.logger, this, Error, "Failed to delete task.");
         }
     }
 
@@ -223,7 +221,7 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
         catch (Exception ex)
         {
             this.logger.LogError(ex, "Failed to update status for task {TaskId}", id);
-            return WebAppExceptionHandler.HandleException(ex, this.logger, this, "Error", "Failed to update status.");
+            return WebAppExceptionHandler.HandleException(ex, this.logger, this, Error, "Failed to update status.");
         }
 
         return this.RedirectToLocal(returnUrl);

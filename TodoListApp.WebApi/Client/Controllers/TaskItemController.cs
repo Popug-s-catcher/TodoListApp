@@ -2,7 +2,6 @@ using Mapster;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.WebApi.Business.Interfaces;
 using TodoListApp.WebApi.Dto;
-using TodoListApp.WebApi.Entities;
 using TodoListApp.WebApp.WebApiModels;
 
 namespace TodoListApp.WebApi.Client.Controllers;
@@ -12,6 +11,8 @@ namespace TodoListApp.WebApi.Client.Controllers;
 public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemService taskItemService)
     : ControllerBase
 {
+    private const string AbsenceMessage = "No tasks were found :(";
+    private const string ExistenceMessage = "Found {ListCount} tasks";
     private readonly ILogger<TaskItemController> logger = logger;
     private readonly ITaskItemService taskItemService = taskItemService;
 
@@ -22,13 +23,13 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemSer
 
         if (tasksDto == null)
         {
-            this.logger.LogWarning("No tasks were found :(");
+            this.logger.LogWarning(AbsenceMessage);
             return this.NotFound();
         }
 
         var tasksWebApi = tasksDto.Adapt<IEnumerable<TaskItemWebApiModel>>();
 
-        this.logger.LogInformation("Found {ListCount} tasks", tasksWebApi.Count());
+        this.logger.LogInformation(ExistenceMessage, tasksWebApi.Count());
         return this.Ok(tasksWebApi);
     }
 
@@ -41,13 +42,13 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemSer
 
         if (tasksDto == null)
         {
-            this.logger.LogWarning("No tasks were found :(");
+            this.logger.LogWarning(AbsenceMessage);
             return this.NotFound();
         }
 
         var tasksWebApi = tasksDto.Adapt<IEnumerable<TaskItemWebApiModel>>();
 
-        this.logger.LogInformation("Found {ListCount} tasks", tasksWebApi.Count());
+        this.logger.LogInformation(ExistenceMessage, tasksWebApi.Count());
         return this.Ok(tasksWebApi);
     }
 
@@ -60,13 +61,13 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemSer
 
         if (tasksDto == null)
         {
-            this.logger.LogWarning("No tasks were found :(");
+            this.logger.LogWarning(AbsenceMessage);
             return this.NotFound();
         }
 
         var tasksWebApi = tasksDto.Adapt<IEnumerable<TaskItemWebApiModel>>();
 
-        this.logger.LogInformation("Found {ListCount} tasks", tasksWebApi.Count());
+        this.logger.LogInformation(ExistenceMessage, tasksWebApi.Count());
         return this.Ok(tasksWebApi);
     }
 
@@ -79,13 +80,13 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemSer
 
         if (tasksDto == null)
         {
-            this.logger.LogWarning("No tasks were found :(");
+            this.logger.LogWarning(AbsenceMessage);
             return this.NotFound();
         }
 
         var tasksWebApi = tasksDto.Adapt<IEnumerable<TaskItemWebApiModel>>();
 
-        this.logger.LogInformation("Found {ListCount} tasks", tasksWebApi.Count());
+        this.logger.LogInformation(ExistenceMessage, tasksWebApi.Count());
         return this.Ok(tasksWebApi);
     }
 

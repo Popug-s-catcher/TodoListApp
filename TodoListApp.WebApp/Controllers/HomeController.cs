@@ -1,3 +1,4 @@
+using System.Globalization;
 using Mapster;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.WebApi.Dto;
@@ -36,93 +37,19 @@ public class HomeController(ITodoListApiService todoListApiService, ITaskItemApi
         switch (view)
         {
             case "TodoLists":
-                var todoLists = await this.todoListApiService.GetAllUserListAsync(UserId);
-                if (!string.IsNullOrWhiteSpace(searchTerm))
-                {
-                    todoLists = todoLists.Where(t => t.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
-                                                    (t.Description?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false));
-                }
 
-                model.TodoLists = todoLists.Adapt<List<TodoListViewModel>>();
+                await this.PopulateTodoListsAsync(model, searchTerm);
+
                 break;
             case "AssignedTasks":
-                if (string.IsNullOrEmpty(statusFilter))
-                {
-                    statusFilter = TaskStatusExtensions.Active;
-                }
 
-                IEnumerable<TaskItemDto> tasks;
+                await this.PopulateAssignedTasksAsync(model, statusFilter, sortingField, searchCriterion, searchValue);
 
-                if (!string.IsNullOrEmpty(searchValue) && !string.IsNullOrEmpty(searchCriterion))
-                {
-                    var searchModel = new SearchDto();
-                    switch (searchCriterion)
-                    {
-                        case "Title":
-                            searchModel.Title = searchValue;
-                            break;
-                        case "CreatedAt":
-                            if (DateTime.TryParse(searchValue, out var created))
-                            {
-                                searchModel.CreatedAt = created;
-                            }
-
-                            break;
-                        case "DueDate":
-                            if (DateTime.TryParse(searchValue, out var due))
-                            {
-                                searchModel.DueDate = due;
-                            }
-
-                            break;
-                        default:
-                            break;
-                    }
-
-                    tasks = await this.taskApiService.SearchAsync(UserId, searchModel);
-
-                    if (!string.IsNullOrEmpty(statusFilter))
-                    {
-                        if (statusFilter.Equals(TaskStatusExtensions.Active, StringComparison.OrdinalIgnoreCase))
-                        {
-                            tasks = tasks.Where(t => t.Status != TaskStatusExtensions.Completed);
-                        }
-                        else if (statusFilter != "All")
-                        {
-                            tasks = tasks.Where(t => t.Status == statusFilter);
-                        }
-                    }
-
-                    if (!string.IsNullOrEmpty(sortingField))
-                    {
-                        tasks = sortingField == "Title"
-                            ? tasks.OrderBy(t => t.Title)
-                            : sortingField == "DueDate"
-                                ? tasks.OrderBy(t => t.DueDate)
-                                : tasks.OrderBy(t => t.CreatedAt);
-                    }
-                    else
-                    {
-                        tasks = tasks.OrderBy(t => t.CreatedAt);
-                    }
-                }
-                else
-                {
-                    // No search – use existing filter API
-                    var filterDto = new FilterTaskDto { StatusFilter = statusFilter == "All" ? null : statusFilter, SortingField = sortingField };
-                    tasks = await this.taskApiService.GetAllAssignedTasksFilteredAsync(UserId, filterDto);
-                }
-
-                model.AssignedTasks = tasks.Adapt<List<TaskItemViewModel>>();
                 break;
             case "Tags":
-                var tags = await this.tagApiService.GetAllAsync();
-                if (!string.IsNullOrWhiteSpace(searchTerm))
-                {
-                    tags = tags.Where(t => t.Name!.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
-                }
 
-                model.Tags = tags.Adapt<List<TagViewModel>>();
+                await this.PopulateTagsAsync(model, searchTerm);
+
                 break;
             default:
                 break;
@@ -132,5 +59,124 @@ public class HomeController(ITodoListApiService todoListApiService, ITaskItemApi
         this.ViewBag.CurrentSortingField = sortingField;
 
         return this.View(model);
+    }
+
+    private static IEnumerable<TaskItemDto> FilterTasksByStatus(IEnumerable<TaskItemDto> tasks, string? statusFilter)
+    {
+        if (string.IsNullOrEmpty(statusFilter))
+        {
+            return tasks;
+        }
+
+        if (statusFilter.Equals(TaskStatusExtensions.Active, StringComparison.OrdinalIgnoreCase))
+        {
+            return tasks.Where(t => t.Status != TaskStatusExtensions.Completed);
+        }
+
+        if (statusFilter != "All")
+        {
+            return tasks.Where(t => t.Status == statusFilter);
+        }
+
+        return tasks;
+    }
+
+    private static IEnumerable<TaskItemDto> ApplySorting(IEnumerable<TaskItemDto> tasks, string? sortingField)
+    {
+        if (string.IsNullOrEmpty(sortingField))
+        {
+            return tasks.OrderBy(t => t.CreatedAt);
+        }
+
+        return sortingField switch
+        {
+            "Title" => tasks.OrderBy(t => t.Title),
+            "DueDate" => tasks.OrderBy(t => t.DueDate),
+            _ => tasks.OrderBy(t => t.CreatedAt)
+        };
+    }
+
+    private async Task PopulateTodoListsAsync(DashboardViewModel model, string? searchTerm)
+    {
+        var todoLists = await this.todoListApiService.GetAllUserListAsync(UserId);
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            todoLists = todoLists.Where(t => t.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+                                            (t.Description?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false));
+        }
+
+        model.TodoLists = todoLists.Adapt<List<TodoListViewModel>>();
+    }
+
+    private async Task PopulateTagsAsync(DashboardViewModel model, string? searchTerm)
+    {
+        var tags = await this.tagApiService.GetAllAsync();
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            tags = tags.Where(t => t.Name!.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
+        }
+
+        model.Tags = tags.Adapt<List<TagViewModel>>();
+    }
+
+    private async Task PopulateAssignedTasksAsync(
+        DashboardViewModel model,
+        string? statusFilter,
+        string? sortingField,
+        string? searchCriterion,
+        string? searchValue)
+    {
+        IEnumerable<TaskItemDto> tasks;
+
+        if (!string.IsNullOrEmpty(searchValue) && !string.IsNullOrEmpty(searchCriterion))
+        {
+            tasks = await this.SearchTasksAsync(UserId, searchCriterion, searchValue);
+            tasks = FilterTasksByStatus(tasks, statusFilter);
+            tasks = ApplySorting(tasks, sortingField);
+        }
+        else
+        {
+            var effectiveStatusFilter = string.IsNullOrEmpty(statusFilter) ? TaskStatusExtensions.Active : statusFilter;
+            var filterDto = new FilterTaskDto
+            {
+                StatusFilter = effectiveStatusFilter == "All" ? null : effectiveStatusFilter,
+                SortingField = sortingField,
+            };
+            tasks = await this.taskApiService.GetAllAssignedTasksFilteredAsync(UserId, filterDto);
+        }
+
+        model.AssignedTasks = tasks.Adapt<List<TaskItemViewModel>>();
+    }
+
+    private async Task<IEnumerable<TaskItemDto>> SearchTasksAsync(int userId, string searchCriterion, string searchValue)
+    {
+        var searchModel = new SearchDto();
+
+        switch (searchCriterion)
+        {
+            case "Title":
+                searchModel.Title = searchValue;
+                break;
+            case "CreatedAt":
+
+                if (DateTime.TryParse(searchValue, CultureInfo.InvariantCulture, DateTimeStyles.None, out var created))
+                {
+                    searchModel.CreatedAt = created;
+                }
+
+                break;
+            case "DueDate":
+
+                if (DateTime.TryParse(searchValue, CultureInfo.InvariantCulture, DateTimeStyles.None, out var due))
+                {
+                    searchModel.DueDate = due;
+                }
+
+                break;
+            default:
+                break;
+        }
+
+        return await this.taskApiService.SearchAsync(userId, searchModel);
     }
 }
