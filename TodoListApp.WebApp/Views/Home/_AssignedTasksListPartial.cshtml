@@ -84,7 +84,13 @@ else
 						<form method="post" action="@Url.Action("UpdateStatus", "TaskItem")" class="mt-2 d-flex align-items-center gap-2">
 							@Html.AntiForgeryToken()
 							<input type="hidden" name="id" value="@item.Id" />
-							<input type="hidden" name="returnUrl" value="@Url.Action("Index", "Home", new { view = currentView, searchTerm = currentSearchTerm })" />
+							<input type="hidden" name="returnUrl" 
+							   value="@Url.Action("Index", "Home", new {
+								   view = currentView,
+								   searchTerm = currentSearchTerm,
+								   statusFilter = currentStatusFilter,
+								   sortingField = currentSortingField
+							   })" />
 
 							<select name="newStatus" class="form-select form-select-sm" style="width: auto;">
 								@if (item.Status == "Not Started")
