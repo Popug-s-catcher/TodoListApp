@@ -12,6 +12,7 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
     : Controller
 {
     private const string FormConst = "TaskItemForm";
+    private const string SuccessMessage = "SuccessMessage";
     private readonly ILogger<TaskItemController> logger = logger;
     private readonly ITaskItemApiService taskItemApiService = taskItemApiService;
 
@@ -20,7 +21,7 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
     public IActionResult Index() => this.RedirectToAction("Index", "Home", new { view = "taskItems" });
 
     [HttpGet("Details/{id:int}")]
-    public async Task<IActionResult> GetTaskItemDetails(int id)
+    public async Task<IActionResult> GetTaskItemDetails(int id, string? returnUrl = null)
     {
         if (!this.ModelState.IsValid)
         {
@@ -55,6 +56,7 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
                 }
             }
 
+            this.ViewBag.ReturnUrl = returnUrl;
             return this.View("TaskDetails", model);
         }
         catch (Exception ex)
@@ -102,7 +104,7 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
             model.Status = TaskStatusExtensions.ToDisplayString(TaskStatus.NotStarted);
 
             await this.taskItemApiService.AddAsync(model.Adapt<TaskItemDto>());
-            this.TempData["SuccessMessage"] = "Task created successfully.";
+            this.TempData[SuccessMessage] = "Task created successfully.";
             if (!string.IsNullOrEmpty(returnUrl) && this.Url.IsLocalUrl(returnUrl))
             {
                 return this.Redirect(returnUrl);
@@ -150,7 +152,7 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
         try
         {
             await this.taskItemApiService.UpdateAsync(id, model.Adapt<TaskItemDto>());
-            this.TempData["SuccessMessage"] = "Task updated successfully.";
+            this.TempData[SuccessMessage] = "Task updated successfully.";
             if (!string.IsNullOrEmpty(returnUrl) && this.Url.IsLocalUrl(returnUrl))
             {
                 return this.Redirect(returnUrl);
@@ -176,7 +178,7 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
         try
         {
             await this.taskItemApiService.DeleteAsync(id);
-            this.TempData["SuccessMessage"] = "Task deleted successfully.";
+            this.TempData[SuccessMessage] = "Task deleted successfully.";
 
             if (!string.IsNullOrEmpty(returnUrl) && this.Url.IsLocalUrl(returnUrl))
             {
@@ -197,8 +199,13 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
 
     [HttpPost("UpdateStatus")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> UpdateStatus(int id, string newStatus, string returnUrl = null)
+    public async Task<IActionResult> UpdateStatus(int id, string newStatus, string returnUrl = null!)
     {
+        if (!this.ModelState.IsValid)
+        {
+            return this.View();
+        }
+
         try
         {
             var taskDto = await this.taskItemApiService.GetByIdAsync(id);
@@ -211,7 +218,7 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
             taskDto.Status = newStatus;
             await this.taskItemApiService.UpdateAsync(id, taskDto);
 
-            this.TempData["SuccessMessage"] = "Status updated successfully.";
+            this.TempData[SuccessMessage] = "Status updated successfully.";
         }
         catch (Exception ex)
         {

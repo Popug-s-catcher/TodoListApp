@@ -2,6 +2,17 @@ namespace TodoListApp.WebApp.Controllers;
 
 public static partial class TaskStatusExtensions
 {
+    #region StatusFilter
+    public static readonly string Completed = "Completed";
+    public static readonly string NotStarted = "Not Started";
+    public static readonly string InProgress = "In Progress";
+    public static readonly string Active = "Active";
+    #endregion
+    #region OrderingField
+    public static readonly string Title = "Title";
+    public static readonly string DueDate = "DueDate";
+    #endregion
+
     public static string ToDisplayString(this TaskStatus status)
     {
         return status switch

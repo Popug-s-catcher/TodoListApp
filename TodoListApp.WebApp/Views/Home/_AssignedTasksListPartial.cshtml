@@ -3,8 +3,49 @@
 	var currentSearchTerm = ViewContext.HttpContext.Request.Query["searchTerm"].ToString();
 	var currentView = ViewContext.HttpContext.Request.Query["view"].ToString();
 	if (string.IsNullOrEmpty(currentView)) currentView = "AssignedTasks";
-	var returnUrl = Url.Action("Index", "Home", new { view = currentView, searchTerm = currentSearchTerm });
+
+	var currentStatusFilter = ViewBag.CurrentStatusFilter as string ?? "Active";
+	var currentSortingField = ViewBag.CurrentSortingField as string ?? "";
+
+	var returnUrl = Url.Action("Index", "Home", new
+	{
+		view = currentView,
+		searchTerm = currentSearchTerm,
+		statusFilter = currentStatusFilter,
+		sortingField = currentSortingField
+	});
 }
+
+<div class="mb-4">
+	<form method="get" action="@Url.Action("Index", "Home")" class="row g-3 align-items-end">
+		<input type="hidden" name="view" value="@currentView" />
+		<input type="hidden" name="searchTerm" value="@currentSearchTerm" />
+        
+		<div class="col-auto">
+			<label for="statusFilter" class="form-label">Status filter</label>
+			<select name="statusFilter" id="statusFilter" class="form-select">
+				<option value="All" selected="@(currentStatusFilter == "All")">All</option>
+				<option value="Active" selected="@(currentStatusFilter == "Active")">Active (exclude Completed)</option>
+				<option value="Not Started" selected="@(currentStatusFilter == "Not Started")">Not Started</option>
+				<option value="In Progress" selected="@(currentStatusFilter == "In Progress")">In Progress</option>
+				<option value="Completed" selected="@(currentStatusFilter == "Completed")">Completed</option>
+			</select>
+		</div>
+        
+		<div class="col-auto">
+			<label for="sortingField" class="form-label">Order by</label>
+			<select name="sortingField" id="sortingField" class="form-select">
+				<option value="" selected="@(string.IsNullOrEmpty(currentSortingField))">Creation date (default)</option>
+				<option value="Title" selected="@(currentSortingField == "Title")">Title</option>
+				<option value="DueDate" selected="@(currentSortingField == "DueDate")">Due date</option>
+			</select>
+		</div>
+        
+		<div class="col-auto">
+			<button type="submit" class="btn btn-primary">Apply</button>
+		</div>
+	</form>
+</div>
 
 @if (!Model.Any())
 {
@@ -19,8 +60,14 @@ else
 							 item.DueDate.Value < DateTime.Now &&
 							 item.Status != "Completed";
 
+			string cardClasses = "card h-100";
+			if (isOverdue)
+			{
+				cardClasses += " border-warning bg-warning-subtle";
+			}
+
 			<div class="col-md-6 mb-3">
-				<div class="card @(isOverdue ? "card-overdue" : "")">
+				<div class="@cardClasses">
 					<div class="card-body">
 						<h5 class="card-title">
 							<a href="@Url.Action("Details", "TaskItem", new { id = item.Id, returnUrl = returnUrl })" class="text-decoration-none">

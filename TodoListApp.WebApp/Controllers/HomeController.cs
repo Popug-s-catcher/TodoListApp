@@ -1,5 +1,6 @@
 using Mapster;
 using Microsoft.AspNetCore.Mvc;
+using TodoListApp.WebApi.Dto;
 using TodoListApp.WebApp.Services.Interfaces;
 using TodoListApp.WebApp.ViewModels;
 
@@ -18,7 +19,11 @@ public class HomeController(ITodoListApiService todoListApiService, ITaskItemApi
 
     [Route("")]
     [Route("Index")]
-    public async Task<IActionResult> Index(string view = "TodoLists", string searchTerm = null!)
+    public async Task<IActionResult> Index(
+        string view = "TodoLists",
+        string searchTerm = null!,
+        string? statusFilter = null,
+        string? sortingField = null)
     {
         var model = new DashboardViewModel
         {
@@ -39,8 +44,21 @@ public class HomeController(ITodoListApiService todoListApiService, ITaskItemApi
                 model.TodoLists = todoLists.Adapt<List<TodoListViewModel>>();
                 break;
             case "AssignedTasks":
+                if (string.IsNullOrEmpty(statusFilter))
+                {
+                    statusFilter = TaskStatusExtensions.Active;
+                }
+
+                var filterStatus = statusFilter == "All" ? null : statusFilter;
+
                 // TODO HARDCODE
-                var tasks = await this.taskApiService.GetAllAssignedTasksAsync(UserId);
+                var filterDto = new FilterTaskDto
+                {
+                    StatusFilter = filterStatus,
+                    SortingField = sortingField
+                };
+
+                var tasks = await this.taskApiService.GetAllAssignedTasksFilteredAsync(UserId, filterDto);
                 if (!string.IsNullOrWhiteSpace(searchTerm))
                 {
                     tasks = tasks.Where(t => t.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
@@ -61,6 +79,9 @@ public class HomeController(ITodoListApiService todoListApiService, ITaskItemApi
             default:
                 break;
         }
+
+        this.ViewBag.CurrentStatusFilter = statusFilter;
+        this.ViewBag.CurrentSortingField = sortingField;
 
         return this.View(model);
     }

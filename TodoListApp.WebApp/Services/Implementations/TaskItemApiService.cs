@@ -33,11 +33,16 @@ public class TaskItemApiService(IHttpClientFactory factory)
         }
     }
 
-    public async Task<IEnumerable<TaskItemDto>> GetAllAssignedTasksAsync(int userId)
+    public async Task<IEnumerable<TaskItemDto>> GetAllAssignedTasksFilteredAsync(int userId, FilterTaskDto filterDto)
     {
         try
         {
-            var taskItems = await this.httpClient.GetFromJsonAsync<IEnumerable<TaskItemWebApiModel>>($"api/taskitem/assigned/{userId}");
+            var filter = filterDto.Adapt<FilterTaskWebApiModel>();
+            var response = await this.httpClient.PostAsJsonAsync($"api/taskitem/assigned/{userId}", filter);
+            response.EnsureSuccessStatusCode();
+
+            var taskItems = await response.Content.ReadFromJsonAsync<IEnumerable<TaskItemWebApiModel>>();
+
             return taskItems!.Adapt<IEnumerable<TaskItemDto>>();
         }
         catch (HttpRequestException ex)
