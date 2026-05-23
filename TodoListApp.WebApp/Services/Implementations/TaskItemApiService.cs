@@ -109,6 +109,13 @@ public class TaskItemApiService(IHttpClientFactory factory)
         }
     }
 
+    public async Task<IEnumerable<TaskItemDto>> GetTasksByTagAsync(int userId, int tagId)
+    {
+        var tasks = await this.httpClient.GetFromJsonAsync<IEnumerable<TaskItemWebApiModel>>($"api/task/user/{userId}/tag/{tagId}");
+        return tasks?.Adapt<IEnumerable<TaskItemDto>>() ??
+            [];
+    }
+
     public async Task<TaskItemDto> GetByIdAsync(int id)
     {
         try

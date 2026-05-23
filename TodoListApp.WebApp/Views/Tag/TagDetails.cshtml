@@ -1,0 +1,43 @@
+@model TagDetailsViewModel
+
+@{
+	ViewData["Title"] = $"Tasks tagged with '{Model.Tag.Name}'";
+}
+
+<h2>Tasks tagged with "@Model.Tag.Name"</h2>
+<a href="@Url.Action("Index", "Home", new { view = "Tags" })" class="btn btn-secondary mb-3">Back to Tags</a>
+
+@if (!Model.Tasks.Any())
+{
+	<p>No tasks are currently tagged with "@Model.Tag.Name".</p>
+}
+else
+{
+	<div class="table-responsive">
+		<table class="table table-striped">
+			<thead>
+				<tr>
+					<th>Title</th>
+					<th>To‑Do List</th>
+					<th>Due Date</th>
+					<th>Status</th>
+					<th></th>
+				</tr>
+			</thead>
+			<tbody>
+				@foreach (var task in Model.Tasks)
+				{
+					<tr>
+						<td>@task.Title</td>
+						<td>@task.TodoListTitle</td>
+						<td>@(task.DueDate?.ToString("yyyy-MM-dd") ?? "—")</td>
+						<td>@task.Status</td>
+						<td>
+							<a href="@Url.Action("Details", "TaskItem", new { id = task.Id })" class="btn btn-sm btn-info">View Task</a>
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+}

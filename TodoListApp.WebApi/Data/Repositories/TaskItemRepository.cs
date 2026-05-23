@@ -24,6 +24,15 @@ public class TaskItemRepository(TodoListDbContext context)
             .ToListAsync();
     }
 
+    public async Task<IEnumerable<TaskItem?>> GetTasksByTagAsync(int userId, int tagId)
+    {
+        return await this.context.TaskItems
+            .Include(p => p.TodoList)
+            .Select(p => p)
+            .Where(p => p.AssignedUserId == userId && p.Tags.Any(t => t.Id == tagId))
+            .ToListAsync();
+    }
+
     public async Task<IEnumerable<TaskItem?>> GetAllAssignedTasksFilteredAsync(int userId, string? statusFilter, string? orderingField)
     {
         var query = this.context.TaskItems.Where(p => p.AssignedUserId == userId);
@@ -60,7 +69,9 @@ public class TaskItemRepository(TodoListDbContext context)
             query = query.OrderBy(p => p.CreatedAt);
         }
 
-        return await query.ToListAsync();
+        return await query
+            .Include(p => p.TodoList)
+            .ToListAsync();
     }
 
     public async Task<IEnumerable<TaskItem?>> SearchAsync(int? userId, int? todoListId, string? title, DateTime? createdAt, DateTime? dueDate)
@@ -95,7 +106,9 @@ public class TaskItemRepository(TodoListDbContext context)
 
         query = query.OrderBy(t => t.CreatedAt);
 
-        return await query.ToListAsync();
+        return await query
+            .Include(p => p.TodoList)
+            .ToListAsync();
     }
 
     public async Task<TaskItem?> GetByIdAsync(int id)
@@ -107,6 +120,7 @@ public class TaskItemRepository(TodoListDbContext context)
     {
         return await this.context.TaskItems
                 .Include(t => t.AssignedUser)
+                .Include(p => p.TodoList)
                 .Include(t => t.Tags)
                 .Include(t => t.Comments)
                 .OrderBy(t => t.CreatedAt)

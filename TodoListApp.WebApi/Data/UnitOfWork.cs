@@ -12,6 +12,8 @@ public class UnitOfWork(TodoListDbContext context)
 
     private ITaskItemRepository? taskItemRepository;
 
+    private ITagRepository? tagRepository;
+
     public ITodoListRepository TodoListRepository
     {
         get
@@ -29,6 +31,16 @@ public class UnitOfWork(TodoListDbContext context)
             this.taskItemRepository ??= new TaskItemRepository(this.context);
 
             return this.taskItemRepository;
+        }
+    }
+
+    public ITagRepository TagRepository
+    {
+        get
+        {
+            this.tagRepository ??= new TagRepository(this.context);
+
+            return this.tagRepository;
         }
     }
 

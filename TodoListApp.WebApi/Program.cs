@@ -25,6 +25,7 @@ builder.Services.AddSingleton<WebApiMappingConfig>();
 
 builder.Services.AddScoped<ITodoListService, TodoListService>();
 builder.Services.AddScoped<ITaskItemService, TaskItemService>();
+builder.Services.AddScoped<ITagService, TagService>();
 
 builder.Services.AddControllers();
 

@@ -17,6 +17,12 @@ public class TaskItemService(IUnitOfWork unitOfWork)
         return taskItems.Adapt<IEnumerable<TaskItemDto>>();
     }
 
+    public async Task<IEnumerable<TaskItemDto?>> GetTasksByTagAsync(int userId, int tagId)
+    {
+        var taskItems = await this.unitOfWork.TaskItemRepository.GetTasksByTagAsync(userId, tagId);
+        return taskItems.Adapt<IEnumerable<TaskItemDto>>();
+    }
+
     public async Task<IEnumerable<TaskItemDto?>> GetAllAssignedTasksFilteredAsync(int userId, FilterTaskDto filter)
     {
         var taskItems = await this.unitOfWork.TaskItemRepository.GetAllAssignedTasksFilteredAsync(userId, filter.StatusFilter, filter.SortingField);
@@ -79,12 +85,4 @@ public class TaskItemService(IUnitOfWork unitOfWork)
             throw new ArgumentNullException(nameof(model), "Title is required.");
         }
     }
-}
-
-// Might be useful later
-public enum TaskStatus
-{
-    NotStarted = 1,
-    InProgress = 2,
-    Completed = 3,
 }

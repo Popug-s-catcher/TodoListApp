@@ -11,4 +11,6 @@ public interface ITaskItemApiService : IModelService<TaskItemDto>
     Task<IEnumerable<TaskItemDto>> SearchAsync(int userId, SearchDto searchModel);
 
     Task<IEnumerable<TaskItemDto>> SearchByTodoListAsync(int todoListId, SearchDto searchModel);
+
+    Task<IEnumerable<TaskItemDto>> GetTasksByTagAsync(int userId, int tagId);
 }

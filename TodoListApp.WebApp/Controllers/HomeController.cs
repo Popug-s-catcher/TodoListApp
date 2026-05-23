@@ -48,7 +48,7 @@ public class HomeController(ITodoListApiService todoListApiService, ITaskItemApi
                 break;
             case "Tags":
 
-                await this.PopulateTagsAsync(model, searchTerm);
+                await this.PopulateTagsAsync(model);
 
                 break;
             default:
@@ -108,13 +108,9 @@ public class HomeController(ITodoListApiService todoListApiService, ITaskItemApi
         model.TodoLists = todoLists.Adapt<List<TodoListViewModel>>();
     }
 
-    private async Task PopulateTagsAsync(DashboardViewModel model, string? searchTerm)
+    private async Task PopulateTagsAsync(DashboardViewModel model)
     {
-        var tags = await this.tagApiService.GetAllAsync();
-        if (!string.IsNullOrWhiteSpace(searchTerm))
-        {
-            tags = tags.Where(t => t.Name!.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
-        }
+        var tags = await this.tagApiService.GetTagsForUserAsync(UserId);
 
         model.Tags = tags.Adapt<List<TagViewModel>>();
     }

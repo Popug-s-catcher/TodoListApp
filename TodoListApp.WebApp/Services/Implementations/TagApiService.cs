@@ -13,46 +13,53 @@ public class TagApiService(IHttpClientFactory factory)
     // TODO resolve the logger and error handling
     public async Task<IEnumerable<TagDto>> GetAllAsync()
     {
-        var taskItems = await this.httpClient.GetFromJsonAsync<TagWebApiModel>("api/taskitem");
-        return taskItems!.Adapt<IEnumerable<TagDto>>();
+        var tags = await this.httpClient.GetFromJsonAsync<TagWebApiModel>("api/tag");
+        return tags!.Adapt<IEnumerable<TagDto>>();
     }
 
     public async Task<TagDto> GetByIdAsync(int id)
     {
-        var taskItem = await this.httpClient.GetFromJsonAsync<TagWebApiModel>($"api/taskitem/{id}");
-        return taskItem!.Adapt<TagDto>();
+        var tag = await this.httpClient.GetFromJsonAsync<TagWebApiModel>($"api/tag/{id}");
+        return tag!.Adapt<TagDto>();
+    }
+
+    public async Task<IEnumerable<TagDto>> GetTagsForUserAsync(int userId)
+    {
+        var tags = await this.httpClient.GetFromJsonAsync<IEnumerable<TagWebApiModel>>($"api/tag/user/{userId}");
+        return tags?.Adapt<IEnumerable<TagDto>>() ??
+            [];
     }
 
     public async Task<TagDto> AddAsync(TagDto model)
     {
-        ValidateTodoListDto(model);
+        ValidateTagDto(model);
 
-        var taskItemWebApiModel = model.Adapt<TagWebApiModel>();
-        var responseTaskItem = await this.httpClient.PostAsJsonAsync("api/taskitem", taskItemWebApiModel);
+        var tagWebApiModel = model.Adapt<TagWebApiModel>();
+        var responseTag = await this.httpClient.PostAsJsonAsync("api/tag", tagWebApiModel);
 
         // checking the appending
-        return responseTaskItem!.Adapt<TagDto>();
+        return responseTag!.Adapt<TagDto>();
     }
 
     public async Task UpdateAsync(int id, TagDto model)
     {
-        ValidateTodoListDto(model);
+        ValidateTagDto(model);
 
         var todoListWebApiModel = model.Adapt<TagWebApiModel>();
-        await this.httpClient.PutAsJsonAsync($"api/taskitem/{id}", todoListWebApiModel);
+        await this.httpClient.PutAsJsonAsync($"api/tag/{id}", todoListWebApiModel);
     }
 
     public async Task DeleteAsync(int id)
     {
-        await this.httpClient.DeleteAsync($"api/taskitem/{id}");
+        await this.httpClient.DeleteAsync($"api/tag/{id}");
     }
 
-    private static void ValidateTodoListDto(TagDto model)
+    private static void ValidateTagDto(TagDto model)
     {
         if (model == null
             || string.IsNullOrWhiteSpace(model.Name))
         {
-            throw new ArgumentNullException(nameof(model), "Title or description are required.");
+            throw new ArgumentNullException(nameof(model), "Tag's name is required.");
         }
     }
 }

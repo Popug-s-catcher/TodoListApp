@@ -6,5 +6,7 @@ public interface IUnitOfWork
 
     ITaskItemRepository TaskItemRepository { get; }
 
+    ITagRepository TagRepository { get; }
+
     Task SaveAsync();
 }

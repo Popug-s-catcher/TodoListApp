@@ -28,7 +28,9 @@ public class WebApiMappingConfig
             .Ignore(dest => dest.SharedUsers!)
             .Ignore(dest => dest.Owner);
 
-        TypeAdapterConfig<TaskItem, TaskItemDto>.NewConfig();
+        TypeAdapterConfig<TaskItem, TaskItemDto>.NewConfig()
+            .Map(dest => dest.TodoListTitle, src => src.TodoList != null ? src.TodoList.Title : null)
+            .Map(dest => dest.Tags, src => src.Tags.Adapt<List<TagDto>>());
 
         TypeAdapterConfig<TaskItemDto, TaskItem>.NewConfig()
             .Ignore(dest => dest.Tags!)
@@ -42,10 +44,10 @@ public class WebApiMappingConfig
             .Ignore(dest => dest.User);
 
         TypeAdapterConfig<Tag, TagDto>.NewConfig()
-            .Map(dest => dest.RelatedTasksIds, src => src.RelatedTasks!.Select(rt => rt.Id).ToList());
+            .Map(dest => dest.RelatedTasksIds, src => src.RelatedTasks.Select(rt => rt.Id).ToList());
 
         TypeAdapterConfig<TagDto, Tag>.NewConfig()
-            .Ignore(dest => dest.RelatedTasks!);
+            .Ignore(dest => dest.RelatedTasks);
 
         // DTO <-> WebApiModel
         TypeAdapterConfig<UserDto, UserWebApiModel>.NewConfig();

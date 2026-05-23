@@ -33,6 +33,24 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemSer
         return this.Ok(tasksWebApi);
     }
 
+    [HttpGet]
+    [Route("user/{userId:int}/tag/{tagId:int}")]
+    public async Task<ActionResult<IEnumerable<TaskItemWebApiModel>>> GetTasksByTagAsync(int userId, int tagId)
+    {
+        var tasksDto = await this.taskItemService.GetTasksByTagAsync(userId, tagId);
+
+        if (tasksDto == null)
+        {
+            this.logger.LogWarning(AbsenceMessage);
+            return this.NotFound();
+        }
+
+        var tasksWebApi = tasksDto.Adapt<IEnumerable<TaskItemWebApiModel>>();
+
+        this.logger.LogInformation(ExistenceMessage, tasksWebApi.Count());
+        return this.Ok(tasksWebApi);
+    }
+
     [HttpPost]
     [Route("assigned/{userId:int}")]
     public async Task<ActionResult<IEnumerable<TaskItemWebApiModel>>> GetAllAssignedTasksFilteredAsync(int userId, FilterTaskWebApiModel filterModel)
