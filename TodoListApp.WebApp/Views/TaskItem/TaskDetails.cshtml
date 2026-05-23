@@ -2,7 +2,13 @@
 
 @{
 	ViewData["Title"] = Model.Title;
-	var returnUrl = Context.Request.Query["returnUrl"].ToString();
+	var originalReturnUrl = Context.Request.Query["returnUrl"].ToString();
+
+	var currentTaskDetailsUrl = Url.Action("Details", "TaskItem", new { id = Model.Id });
+	if (!string.IsNullOrEmpty(originalReturnUrl))
+	{
+		currentTaskDetailsUrl = Url.Action("Details", "TaskItem", new { id = Model.Id, returnUrl = originalReturnUrl });
+	}
 
 	bool isOverdue = Model.DueDate.HasValue &&
 					Model.DueDate.Value < DateTime.Now &&
@@ -67,16 +73,16 @@ else
 
 <!-- Action buttons -->
 <div class="mt-3">
-	<a href="@Url.Action("Edit", "TaskItem", new { id = Model.Id })" class="btn btn-warning">Edit</a>
+	<a href="@Url.Action("Edit", "TaskItem", new { id = Model.Id, returnUrl = currentTaskDetailsUrl })" class="btn btn-warning">Edit</a>
 
-	<form method="post" action="@Url.Action("Delete", "TaskItem", new { id = Model.Id })" style="display:inline;" onsubmit="return confirm('Delete this task?');">
+	<form method="post" action="@Url.Action("Delete", "TaskItem", new { id = Model.Id, returnUrl = currentTaskDetailsUrl })" style="display:inline;" onsubmit="return confirm('Delete this task?');">
 		@Html.AntiForgeryToken()
 		<button type="submit" class="btn btn-danger">Delete</button>
 	</form>
 
-	@if (!string.IsNullOrEmpty(returnUrl))
+	@if (!string.IsNullOrEmpty(originalReturnUrl))
 	{
-		<a href="@returnUrl" class="btn btn-secondary">Back</a>
+		<a href="@originalReturnUrl" class="btn btn-secondary">Back</a>
 	}
 	else
 	{

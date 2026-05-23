@@ -64,10 +64,11 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
     }
 
     [HttpGet("Create")]
-    public IActionResult CreateTaskItem(int? todoListId, int? assignedUserId)
+    public IActionResult CreateTaskItem(int? todoListId, int? assignedUserId, string returnUrl = null!)
     {
         if (!this.ModelState.IsValid)
         {
+            this.ViewBag.ReturnUrl = returnUrl;
             return this.View(FormConst);
         }
 
@@ -87,10 +88,11 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
 
     [HttpPost("Create")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CreateTaskItem(TaskItemDetailedViewModel model)
+    public async Task<IActionResult> CreateTaskItem(TaskItemDetailedViewModel model, string returnUrl = null!)
     {
         if (!this.ModelState.IsValid)
         {
+            this.ViewBag.ReturnUrl = returnUrl;
             return this.View(FormConst, model);
         }
 
@@ -101,6 +103,11 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
 
             await this.taskItemApiService.AddAsync(model.Adapt<TaskItemDto>());
             this.TempData["SuccessMessage"] = "Task created successfully.";
+            if (!string.IsNullOrEmpty(returnUrl) && this.Url.IsLocalUrl(returnUrl))
+            {
+                return this.Redirect(returnUrl);
+            }
+
             return this.RedirectToAction("TodoListDetails", "TodoList", new { id = model.TodoListId });
         }
         catch (Exception ex)
@@ -111,10 +118,11 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
     }
 
     [HttpGet("Edit/{id}")]
-    public async Task<IActionResult> EditTaskItem(int id)
+    public async Task<IActionResult> EditTaskItem(int id, string returnUrl = null!)
     {
         if (!this.ModelState.IsValid)
         {
+            this.ViewBag.ReturnUrl = returnUrl;
             return this.View();
         }
 
@@ -131,10 +139,11 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
 
     [HttpPost("Edit/{id:int}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EditTaskItem(int id, TaskItemDetailedViewModel model)
+    public async Task<IActionResult> EditTaskItem(int id, TaskItemDetailedViewModel model, string returnUrl = null!)
     {
         if (!this.ModelState.IsValid)
         {
+            this.ViewBag.ReturnUrl = returnUrl;
             return this.View(FormConst, model);
         }
 
@@ -142,7 +151,12 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
         {
             await this.taskItemApiService.UpdateAsync(id, model.Adapt<TaskItemDto>());
             this.TempData["SuccessMessage"] = "Task updated successfully.";
-            return this.RedirectToAction("Details", "TaskItem", new { id });
+            if (!string.IsNullOrEmpty(returnUrl) && this.Url.IsLocalUrl(returnUrl))
+            {
+                return this.Redirect(returnUrl);
+            }
+
+            return this.RedirectToAction("Details", new { id });
         }
         catch (Exception ex)
         {
@@ -152,7 +166,7 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
 
     [HttpPost("Delete/{id:int}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteTaskItem(int id)
+    public async Task<IActionResult> DeleteTaskItem(int id, string returnUrl = null!)
     {
         if (!this.ModelState.IsValid)
         {
@@ -161,12 +175,16 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
 
         try
         {
-            var task = await this.taskItemApiService.GetByIdAsync(id);
-            int todoListId = task.TodoListId;
-
             await this.taskItemApiService.DeleteAsync(id);
             this.TempData["SuccessMessage"] = "Task deleted successfully.";
-            return this.RedirectToAction("TodoListDetails", "TodoList", new { id = todoListId });
+
+            if (!string.IsNullOrEmpty(returnUrl) && this.Url.IsLocalUrl(returnUrl))
+            {
+                return this.Redirect(returnUrl);
+            }
+
+            var task = await this.taskItemApiService.GetByIdAsync(id);
+            return this.RedirectToAction("TodoListDetails", "TodoList", new { id = task.TodoListId });
         }
         catch (Exception ex)
         {

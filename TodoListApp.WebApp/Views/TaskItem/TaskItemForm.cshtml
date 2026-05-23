@@ -2,6 +2,7 @@
 
 @{
 	ViewData["Title"] = Model?.Id == 0 ? "Create Task" : "Edit Task";
+	var returnUrl = ViewBag.ReturnUrl as string ?? Context.Request.Query["returnUrl"].ToString();
 }
 
 <h2>@ViewData["Title"]</h2>
@@ -12,6 +13,7 @@
 	<input type="hidden" asp-for="TodoListId" />
 	<input type="hidden" asp-for="AssignedUserId" />
 	<input type="hidden" asp-for="CreatedAt" />
+	<input type="hidden" name="returnUrl" value="@returnUrl" />
 	<div class="mb-3">
 		<label asp-for="Title" class="form-label"></label>
 		<input asp-for="Title" class="form-control" />
@@ -39,7 +41,14 @@
 		<span asp-validation-for="DueDate" class="text-danger"></span>
 	</div>
 	<button type="submit" class="btn btn-primary">Save</button>
-	<a href="@Url.Action("Details", "TodoList", new { id = Model?.TodoListId })" class="btn btn-secondary">Cancel</a>
+	@if (!string.IsNullOrEmpty(returnUrl))
+	{
+		<a href="@returnUrl" class="btn btn-secondary">Cancel</a>
+	}
+	else
+	{
+		<a href="@Url.Action("Details", "TodoList", new { id = Model?.TodoListId })" class="btn btn-secondary">Cancel</a>
+	}
 </form>
 
 @section Scripts {

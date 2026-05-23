@@ -1,16 +1,17 @@
 @model TodoListDetailedViewModel
-
 @{
-	ViewData["Title"] = Model?.Id == 0 ? "Create Todo List" : "Edit Todo List";
+    ViewData["Title"] = Model?.Id == 0 ? "Create Todo List" : "Edit Todo List";
+    var returnUrl = ViewBag.ReturnUrl as string ?? Context.Request.Query["returnUrl"].ToString();
 }
 
 <h2>@ViewData["Title"]</h2>
 
 <form method="post"
-	  asp-action="@(Model?.Id == 0 ? "Create" : "Edit")"
-	  asp-controller="TodoList"
-	  asp-route-id="@(Model?.Id == 0 ? null : Model!.Id)">
+	asp-action="@(Model?.Id == 0 ? "Create" : "Edit")"
+	asp-controller="TodoList"
+	asp-route-id="@(Model?.Id == 0 ? null : Model!.Id)">
 	@Html.AntiForgeryToken()
+	<input type="hidden" name="returnUrl" value="@returnUrl" />
 	<div asp-validation-summary="All" class="text-danger"></div>
 	<input type="hidden" asp-for="Id" />
 	<div class="mb-3">
@@ -24,7 +25,14 @@
 		<span asp-validation-for="Description" class="text-danger"></span>
 	</div>
 	<button type="submit" class="btn btn-primary">Save</button>
-	<a href="@Url.Action("Index", "Home", new { view = "TodoLists" })" class="btn btn-secondary">Cancel</a>
+	@if (!string.IsNullOrEmpty(returnUrl))
+	{
+		<a href="@returnUrl" class="btn btn-secondary">Cancel</a>
+	}
+	else
+	{
+		<a href="@Url.Action("Index", "Home", new { view = "TodoLists" })" class="btn btn-secondary">Cancel</a>
+	}
 </form>
 
 @section Scripts {

@@ -1,9 +1,9 @@
 @model List<TaskItemViewModel>
 @{
-	// Retrieve current search term and view from ViewData or context
 	var currentSearchTerm = ViewContext.HttpContext.Request.Query["searchTerm"].ToString();
 	var currentView = ViewContext.HttpContext.Request.Query["view"].ToString();
 	if (string.IsNullOrEmpty(currentView)) currentView = "AssignedTasks";
+	var returnUrl = Url.Action("Index", "Home", new { view = currentView, searchTerm = currentSearchTerm });
 }
 
 @if (!Model.Any())
@@ -23,7 +23,7 @@ else
 				<div class="card @(isOverdue ? "card-overdue" : "")">
 					<div class="card-body">
 						<h5 class="card-title">
-							<a href="@Url.Action("Details", "TaskItem", new { id = item.Id })" class="text-decoration-none">
+							<a href="@Url.Action("Details", "TaskItem", new { id = item.Id, returnUrl = returnUrl })" class="text-decoration-none">
 								@item.Title
 							</a>
 						</h5>
