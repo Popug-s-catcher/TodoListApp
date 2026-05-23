@@ -16,7 +16,28 @@ public class TaskItemApiService(IHttpClientFactory factory)
     {
         try
         {
-            var taskItems = await this.httpClient.GetFromJsonAsync<TaskItemWebApiModel>("api/taskitem");
+            var taskItems = await this.httpClient.GetFromJsonAsync<IEnumerable<TaskItemWebApiModel>>("api/taskitem");
+            return taskItems!.Adapt<IEnumerable<TaskItemDto>>();
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new TodoListApiException("Failed to retrieve tasks from the API.", (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
+        }
+        catch (TaskCanceledException ex)
+        {
+            throw new TodoListApiException("The request to retrieve tasks was canceled or timed out.", 408, ex);
+        }
+        catch (Exception ex)
+        {
+            throw new TodoListApiException("An unexpected error occurred while retrieving tasks.", 500, ex);
+        }
+    }
+
+    public async Task<IEnumerable<TaskItemDto>> GetAllAssignedTasksAsync(int userId)
+    {
+        try
+        {
+            var taskItems = await this.httpClient.GetFromJsonAsync<IEnumerable<TaskItemWebApiModel>>($"api/taskitem/assigned/{userId}");
             return taskItems!.Adapt<IEnumerable<TaskItemDto>>();
         }
         catch (HttpRequestException ex)

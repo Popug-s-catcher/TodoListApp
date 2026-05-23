@@ -1,9 +1,5 @@
 @model List<TaskItemViewModel>
 
-<div class="mb-3">
-	<a href="@Url.Action("Create", "Task")" class="btn btn-success"><i class="fas fa-plus"></i> Create New Task</a>
-</div>
-
 @if (!Model.Any())
 {
 	<p>No assigned tasks found.</p>
@@ -13,20 +9,25 @@ else
 	<div class="row">
 		@foreach (var item in Model)
 		{
+			bool isOverdue = item.DueDate.HasValue &&
+							 item.DueDate.Value < DateTime.Now &&
+							 item.Status != "Completed";
 			<div class="col-md-6 mb-3">
 				<div class="card">
 					<div class="card-body">
-						<a href="@Url.Action("Details", "Task", new { id = item.Id })" class="text-decoration-none">
-							<h5 class="card-title">@item.Title</h5>
-							<span class="badge bg-secondary">@item.Status</span>
-						</a>
-						<div class="mt-2">
-							<a href="@Url.Action("Edit", "Task", new { id = item.Id })" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i> Edit</a>
-							<form method="post" action="@Url.Action("Delete", "Task", new { id = item.Id })" style="display:inline;">
-								@Html.AntiForgeryToken()
-								<button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?');"><i class="fas fa-trash"></i> Delete</button>
-							</form>
-						</div>
+						<li class="list-group-item @(isOverdue ? "list-group-item-warning" : "")">
+							<a href="@Url.Action("Details", "TaskItem", new { id = item.Id })" class="text-decoration-none">
+								<h5 class="card-title">@item.Title</h5> - @item.Status
+								<br />
+								<small>Deadline: @item.DueDate.ToString()</small>
+							</a>
+							<div class="mt-2">
+								<a href="@Url.Action("Status", "TaskItem", new { id = item.Id })" class="btn btn-sm btn-warning">
+									<i class="fas fa-edit"></i>
+									Change status
+								</a>
+							</div>
+						</li>
 					</div>
 				</div>
 			</div>

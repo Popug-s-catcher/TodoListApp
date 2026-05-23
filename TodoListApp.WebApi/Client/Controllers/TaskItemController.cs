@@ -32,6 +32,24 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemSer
     }
 
     [HttpGet]
+    [Route("assigned/{id:int}")]
+    public async Task<ActionResult<IEnumerable<TaskItemWebApiModel>>> GetAllAssignedTasksAsync(int id)
+    {
+        var tasksDto = await this.taskItemService.GetAllAssignedTasksAsync(id);
+
+        if (tasksDto == null)
+        {
+            this.logger.LogWarning("No tasks were found :(");
+            return this.NotFound();
+        }
+
+        var tasksWebApi = tasksDto.Adapt<IEnumerable<TaskItemWebApiModel>>();
+
+        this.logger.LogInformation("Found {ListCount} tasks", tasksWebApi.Count());
+        return this.Ok(tasksWebApi);
+    }
+
+    [HttpGet]
     [Route("{id:int}")]
     public async Task<ActionResult<TaskItemWebApiModel>> GetByIdAsync(int id)
     {

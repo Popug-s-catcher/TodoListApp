@@ -67,7 +67,7 @@ public class TodoListController(ILogger<TodoListController> logger, ITodoListApi
 
         try
         {
-            // TODO TEMPORAL
+            // TODO HARDCODE
             model.OwnerId = HomeController.UserId;
 
             await this.todoListApiService.AddAsync(model.Adapt<TodoListDto>());
@@ -110,7 +110,7 @@ public class TodoListController(ILogger<TodoListController> logger, ITodoListApi
 
         try
         {
-            // TODO TEMPORAL
+            // TODO HARDCODE
             model.OwnerId = HomeController.UserId;
 
             await this.todoListApiService.UpdateAsync(id, model.Adapt<TodoListDto>());

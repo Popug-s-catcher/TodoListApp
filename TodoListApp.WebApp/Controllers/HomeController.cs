@@ -39,7 +39,8 @@ public class HomeController(ITodoListApiService todoListApiService, ITaskItemApi
                 model.TodoLists = todoLists.Adapt<List<TodoListViewModel>>();
                 break;
             case "AssignedTasks":
-                var tasks = await this.taskApiService.GetAllAsync();
+                // TODO HARDCODE
+                var tasks = await this.taskApiService.GetAllAssignedTasksAsync(UserId);
                 if (!string.IsNullOrWhiteSpace(searchTerm))
                 {
                     tasks = tasks.Where(t => t.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
