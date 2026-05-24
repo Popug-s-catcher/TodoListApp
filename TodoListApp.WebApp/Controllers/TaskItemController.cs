@@ -242,16 +242,4 @@ public class TaskItemController(
             return this.RedirectToAction("Index", "Home", new { view = "AssignedTasks" });
         }
     }
-
-    private async Task<bool> IsCurrentUserOwnerOfTaskAsync(int taskId)
-    {
-        var task = await this.taskItemApiService.GetByIdAsync(taskId);
-        if (task == null)
-        {
-            return false;
-        }
-
-        var todoList = await todoListApiService.GetByIdAsync(task.TodoListId);
-        return todoList?.OwnerId == this.currentUserService.GetCurrentUserId();
-    }
 }

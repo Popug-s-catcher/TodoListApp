@@ -16,16 +16,16 @@
 			}
 
 			<div class="col-md-4">
-				<label class="form-label">Search by</label>
-				<select name="searchCriterion" class="form-select">
+				<label for="searchCriterion" class="form-label">Search by</label>
+				<select id="searchCriterion" name="searchCriterion" class="form-select">
 					<option value="Title" selected="@(currentCriterion == "Title")">Title (contains)</option>
 					<option value="CreatedAt" selected="@(currentCriterion == "CreatedAt")">Created At (exact date)</option>
 					<option value="DueDate" selected="@(currentCriterion == "DueDate")">Due Date (exact date)</option>
 				</select>
 			</div>
 			<div class="col-md-6">
-				<label class="form-label">Value</label>
-				<input type="text" name="searchValue" value="@currentValue" class="form-control" placeholder="Enter text or date (YYYY-MM-DD)" />
+				<label for="searchValue" class="form-label">Value</label>
+				<input id="searchValue" type="text" name="searchValue" value="@currentValue" class="form-control" placeholder="Enter text or date (YYYY-MM-DD)" />
 			</div>
 			<div class="col-md-2">
 				<button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i> Search</button>
