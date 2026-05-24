@@ -11,8 +11,7 @@ namespace TodoListApp.WebApp.Controllers;
 public class TaskItemController(
     ILogger<TaskItemController> logger,
     ITaskItemApiService taskItemApiService,
-    ICurrentUserService currentUserService,
-    ITodoListApiService todoListApiService)
+    ICurrentUserService currentUserService)
     : BaseController(currentUserService)
 {
     private const string FormConst = "TaskItemForm";
