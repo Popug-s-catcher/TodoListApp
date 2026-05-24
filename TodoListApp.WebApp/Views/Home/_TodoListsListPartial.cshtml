@@ -16,33 +16,35 @@
 }
 else
 {
-	<div class="row">
-		@foreach (var item in Model)
-		{
-			<div class="col-md-6 mb-3">
-				<div class="card">
-					<div class="card-body">
-						<a href="@Url.Action("Details", "TodoList", new { id = item.Id, returnUrl = returnUrl })" class="text-decoration-none">
-							<h5 class="card-title">@item.Title</h5>
-							<p class="card-text text-muted small">@item.Description</p>
-						</a>
-						<div>
-							@if (item.OwnerId == ViewBag.CurrentUserId)
-							{
-								<a href="@Url.Action("Edit", "TodoList", new { id = item.Id, returnUrl = returnUrl })" class="btn btn-sm btn-warning">
-									<i class="fas fa-edit"></i> Edit
-								</a>
-								<form method="post" action="@Url.Action("Delete", "TodoList", new { id = item.Id, returnUrl = returnUrl })" style="display:inline;">
-									@Html.AntiForgeryToken()
-									<button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?');">
-										<i class="fas fa-trash"></i> Delete
-									</button>
-								</form>
-							}
+	<div class="scrollable-list">
+		<div class="row">
+			@foreach (var item in Model)
+			{
+				<div class="col-12 col-sm-6 col-xl-4 mb-3">
+					<div class="card">
+						<div class="card-body">
+							<a href="@Url.Action("Details", "TodoList", new { id = item.Id, returnUrl = returnUrl })" class="text-decoration-none">
+								<h5 class="card-title">@item.Title</h5>
+								<p class="card-text text-muted small">@item.Description</p>
+							</a>
+							<div>
+								@if (item.OwnerId == ViewBag.CurrentUserId)
+								{
+									<a href="@Url.Action("Edit", "TodoList", new { id = item.Id, returnUrl = returnUrl })" class="btn btn-sm btn-warning">
+										<i class="fas fa-edit"></i> Edit
+									</a>
+									<form method="post" action="@Url.Action("Delete", "TodoList", new { id = item.Id, returnUrl = returnUrl })" style="display:inline;">
+										@Html.AntiForgeryToken()
+										<button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?');">
+											<i class="fas fa-trash"></i> Delete
+										</button>
+									</form>
+								}
+							</div>
 						</div>
 					</div>
 				</div>
-			</div>
-		}
+			}
+		</div>
 	</div>
 }

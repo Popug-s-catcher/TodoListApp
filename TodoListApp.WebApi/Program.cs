@@ -20,7 +20,6 @@ builder.Services.AddDbContext<TodoListDbContext>(opts =>
 builder.Services.AddScoped<DataSeeder>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-// Mapper
 builder.Services.AddSingleton<WebApiMappingConfig>();
 
 builder.Services.AddScoped<ITodoListService, TodoListService>();
@@ -34,7 +33,6 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -46,7 +44,6 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     var seeder = services.GetRequiredService<DataSeeder>();
 
-    // Run the seeding logic
     await seeder.SeedAsync();
 }
 

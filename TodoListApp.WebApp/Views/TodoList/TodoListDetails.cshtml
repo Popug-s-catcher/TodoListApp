@@ -30,21 +30,23 @@
 }
 else
 {
-	<ul class="list-group">
-		@foreach (var task in Model.Tasks!)
-		{
-			bool isOverdue = task.DueDate.HasValue &&
-							 task.DueDate.Value < DateTime.Now &&
-							 task.Status != "Completed";
+	<div class="scrollable-list">
+		<ul class="list-group">
+			@foreach (var task in Model.Tasks!)
+			{
+				bool isOverdue = task.DueDate.HasValue &&
+								 task.DueDate.Value < DateTime.Now &&
+								 task.Status != "Completed";
 
-			<li class="list-group-item @(isOverdue ? "list-group-item-warning" : "")">
-				<a href="@Url.Action("Details", "TaskItem", new { id = task.Id, returnUrl = currentUrl, ownerId = Model.OwnerId })" class="text-decoration-none">
-					<strong>@task.Title</strong> - @task.Status
-					<br />
-					<small>Deadline: @task.DueDate.ToString()</small>
-				</a>
-			</li>
-		}
-	</ul>
+				<li class="list-group-item @(isOverdue ? "list-group-item-warning" : "")">
+					<a href="@Url.Action("Details", "TaskItem", new { id = task.Id, returnUrl = currentUrl, ownerId = Model.OwnerId })" class="text-decoration-none">
+						<strong>@task.Title</strong> - @task.Status
+						<br />
+						<small>Deadline: @task.DueDate.ToString()</small>
+					</a>
+				</li>
+			}
+		</ul>
+	</div>
 }
 <a href="@Url.Action("Index", "Home", new { view = "TodoLists" })" class="btn btn-secondary mt-3">Back</a>

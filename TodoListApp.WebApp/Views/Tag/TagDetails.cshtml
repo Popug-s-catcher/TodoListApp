@@ -14,30 +14,32 @@
 else
 {
 	<div class="table-responsive">
-		<table class="table table-striped">
-			<thead>
-				<tr>
-					<th>Title</th>
-					<th>To‑Do List</th>
-					<th>Due Date</th>
-					<th>Status</th>
-					<th></th>
-				</tr>
-			</thead>
-			<tbody>
-				@foreach (var task in Model.Tasks)
-				{
+		<div class="scrollable-list">
+			<table class="table table-striped">
+				<thead>
 					<tr>
-						<td>@task.Title</td>
-						<td>@task.TodoListTitle</td>
-						<td>@(task.DueDate?.ToString("yyyy-MM-dd") ?? "—")</td>
-						<td>@task.Status</td>
-						<td>
-							<a href="@Url.Action("Details", "TaskItem", new { id = task.Id })" class="btn btn-sm btn-info">View Task</a>
-						</td>
+						<th>Title</th>
+						<th>To‑Do List</th>
+						<th>Due Date</th>
+						<th>Status</th>
+						<th></th>
 					</tr>
-				}
-			</tbody>
-		</table>
+				</thead>
+				<tbody>
+					@foreach (var task in Model.Tasks)
+					{
+						<tr>
+							<td>@task.Title</td>
+							<td>@task.TodoListTitle</td>
+							<td>@(task.DueDate?.ToString("yyyy-MM-dd") ?? "—")</td>
+							<td>@task.Status</td>
+							<td>
+								<a href="@Url.Action("Details", "TaskItem", new { id = task.Id })" class="btn btn-sm btn-info">View Task</a>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
 	</div>
 }
