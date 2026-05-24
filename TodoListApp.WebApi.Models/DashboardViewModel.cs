@@ -1,6 +1,6 @@
 namespace TodoListApp.WebApp.ViewModels;
 
-public class DashboardViewModel
+public class DashboardViewModel : BaseViewModel
 {
     public string? CurrentView { get; set; }
 

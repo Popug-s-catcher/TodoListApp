@@ -10,8 +10,12 @@ using TodoListApp.WebApp.ViewModels;
 namespace TodoListApp.WebApp.Controllers;
 
 [Route("TodoList")]
-public class TodoListController(ILogger<TodoListController> logger, ITodoListApiService todoListApiService, ITaskItemApiService taskItemApiService)
-    : Controller
+public class TodoListController(
+    ILogger<TodoListController> logger,
+    ITodoListApiService todoListApiService,
+    ITaskItemApiService taskItemApiService,
+    ICurrentUserService currentUserService)
+    : BaseController(currentUserService)
 {
     private const string FormConst = "TodoListForm";
     private readonly ILogger<TodoListController> logger = logger;
@@ -25,6 +29,7 @@ public class TodoListController(ILogger<TodoListController> logger, ITodoListApi
     [HttpGet("Details/{id:int}")]
     public async Task<IActionResult> TodoListDetails(
         int id,
+        string? returnUrl,
         string? searchCriterion = null,
         string? searchValue = null)
     {
@@ -76,7 +81,9 @@ public class TodoListController(ILogger<TodoListController> logger, ITodoListApi
                     [];
             }
 
-            return this.View(model);
+            this.ViewBag.ReturnUrl = returnUrl;
+
+            return this.ViewWithUser(model);
         }
         catch (Exception ex)
         {
@@ -98,8 +105,7 @@ public class TodoListController(ILogger<TodoListController> logger, ITodoListApi
 
         try
         {
-            // TODO HARDCODE
-            model.OwnerId = HomeController.UserId;
+            model.OwnerId = this.currentUserService.GetCurrentUserId();
 
             await this.todoListApiService.AddAsync(model.Adapt<TodoListDto>());
             this.TempData["SuccessMessage"] = "To-do list created successfully.";
@@ -141,8 +147,7 @@ public class TodoListController(ILogger<TodoListController> logger, ITodoListApi
 
         try
         {
-            // TODO HARDCODE
-            model.OwnerId = HomeController.UserId;
+            model.OwnerId = this.currentUserService.GetCurrentUserId();
 
             await this.todoListApiService.UpdateAsync(id, model.Adapt<TodoListDto>());
             this.TempData["SuccessMessage"] = "To-do list updated successfully.";

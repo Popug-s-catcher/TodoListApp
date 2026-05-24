@@ -27,8 +27,7 @@ else
 							<p class="card-text text-muted small">@item.Description</p>
 						</a>
 						<div>
-							<!-- HARDCODED TEMPORAL -->
-							@if (item.OwnerId == 2)
+							@if (item.OwnerId == ViewBag.CurrentUserId)
 							{
 								<a href="@Url.Action("Edit", "TodoList", new { id = item.Id, returnUrl = returnUrl })" class="btn btn-sm btn-warning">
 									<i class="fas fa-edit"></i> Edit

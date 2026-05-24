@@ -30,6 +30,7 @@ public class WebApiMappingConfig
 
         TypeAdapterConfig<TaskItem, TaskItemDto>.NewConfig()
             .Map(dest => dest.TodoListTitle, src => src.TodoList != null ? src.TodoList.Title : null)
+            .Map(dest => dest.TodoListOwnerId, src => src.TodoList != null && src.TodoList.Owner != null ? src.TodoList.Owner.Id : (int?)null)
             .Map(dest => dest.Tags, src => src.Tags.Adapt<List<TagDto>>());
 
         TypeAdapterConfig<TaskItemDto, TaskItem>.NewConfig()

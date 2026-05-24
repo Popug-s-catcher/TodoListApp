@@ -23,6 +23,7 @@ builder.Services.AddHttpClient("TodoApi", client =>
 // Mapper
 builder.Services.AddSingleton<WebAppMappingConfig>();
 
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<ITodoListApiService, TodoListApiService>();
 builder.Services.AddScoped<ITaskItemApiService, TaskItemApiService>();
 builder.Services.AddScoped<ITagApiService, TagApiService>();

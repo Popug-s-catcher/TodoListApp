@@ -9,11 +9,13 @@ namespace TodoListApp.WebApp.Controllers;
 
 [Route("/")]
 [Route("Home")]
-public class HomeController(ITodoListApiService todoListApiService, ITaskItemApiService taskService, ITagApiService tagService)
-    : Controller
+public class HomeController(
+    ITodoListApiService todoListApiService,
+    ITaskItemApiService taskService,
+    ITagApiService tagService,
+    ICurrentUserService currentUserService)
+    : BaseController(currentUserService)
 {
-    // TODO temporal solution
-    public static readonly int UserId = 2;
     private readonly ITodoListApiService todoListApiService = todoListApiService;
     private readonly ITaskItemApiService taskApiService = taskService;
     private readonly ITagApiService tagApiService = tagService;
@@ -57,8 +59,9 @@ public class HomeController(ITodoListApiService todoListApiService, ITaskItemApi
 
         this.ViewBag.CurrentStatusFilter = statusFilter;
         this.ViewBag.CurrentSortingField = sortingField;
+        this.ViewBag.CurrentUserId = this.currentUserService.GetCurrentUserId();
 
-        return this.View(model);
+        return this.ViewWithUser(model);
     }
 
     private static IEnumerable<TaskItemDto> FilterTasksByStatus(IEnumerable<TaskItemDto> tasks, string? statusFilter)
@@ -98,7 +101,9 @@ public class HomeController(ITodoListApiService todoListApiService, ITaskItemApi
 
     private async Task PopulateTodoListsAsync(DashboardViewModel model, string? searchTerm)
     {
-        var todoLists = await this.todoListApiService.GetAllUserListAsync(UserId);
+        var userId = this.currentUserService.GetCurrentUserId();
+
+        var todoLists = await this.todoListApiService.GetAllUserListAsync(userId);
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
             todoLists = todoLists.Where(t => t.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
@@ -110,7 +115,7 @@ public class HomeController(ITodoListApiService todoListApiService, ITaskItemApi
 
     private async Task PopulateTagsAsync(DashboardViewModel model)
     {
-        var tags = await this.tagApiService.GetTagsForUserAsync(UserId);
+        var tags = await this.tagApiService.GetTagsForUserAsync(this.currentUserService.GetCurrentUserId());
 
         model.Tags = tags.Adapt<List<TagViewModel>>();
     }
@@ -126,7 +131,7 @@ public class HomeController(ITodoListApiService todoListApiService, ITaskItemApi
 
         if (!string.IsNullOrEmpty(searchValue) && !string.IsNullOrEmpty(searchCriterion))
         {
-            tasks = await this.SearchTasksAsync(UserId, searchCriterion, searchValue);
+            tasks = await this.SearchTasksAsync(this.currentUserService.GetCurrentUserId(), searchCriterion, searchValue);
             tasks = FilterTasksByStatus(tasks, statusFilter);
             tasks = ApplySorting(tasks, sortingField);
         }
@@ -138,7 +143,7 @@ public class HomeController(ITodoListApiService todoListApiService, ITaskItemApi
                 StatusFilter = effectiveStatusFilter == "All" ? null : effectiveStatusFilter,
                 SortingField = sortingField,
             };
-            tasks = await this.taskApiService.GetAllAssignedTasksFilteredAsync(UserId, filterDto);
+            tasks = await this.taskApiService.GetAllAssignedTasksFilteredAsync(this.currentUserService.GetCurrentUserId(), filterDto);
         }
 
         model.AssignedTasks = tasks.Adapt<List<TaskItemViewModel>>();

@@ -1,6 +1,6 @@
 namespace TodoListApp.WebApp.ViewModels;
 
-public class BaseViewModel
+public abstract class BaseViewModel
 {
     protected BaseViewModel()
     {
@@ -13,4 +13,6 @@ public class BaseViewModel
     }
 
     public int Id { get; set; }
+
+    public int CurrentUserId { get; set; }
 }

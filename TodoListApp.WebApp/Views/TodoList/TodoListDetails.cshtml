@@ -15,11 +15,14 @@
 <partial name="_TaskSearchBar" />
 
 <h3>Tasks</h3>
-<div class="mb-3">
-	<a href="@Url.Action("Create", "TaskItem", new { todoListId = Model.Id, assignedUserId = Model.OwnerId, returnUrl = currentUrl })" class="btn btn-success">
-		<i class="fas fa-plus"></i> Create New Task
-	</a>
-</div>
+@if (Model.OwnerId == Model.CurrentUserId)
+{
+	<div class="mb-3">
+		<a href="@Url.Action("Create", "TaskItem", new { todoListId = Model.Id, assignedUserId = Model.OwnerId, returnUrl = currentUrl })" class="btn btn-success">
+			<i class="fas fa-plus"></i> Create New Task
+		</a>
+	</div>
+}
 
 @if (!Model.Tasks!.Any())
 {
@@ -35,7 +38,7 @@ else
 							 task.Status != "Completed";
 
 			<li class="list-group-item @(isOverdue ? "list-group-item-warning" : "")">
-				<a href="@Url.Action("Details", "TaskItem", new { id = task.Id, returnUrl = currentUrl })" class="text-decoration-none">
+				<a href="@Url.Action("Details", "TaskItem", new { id = task.Id, returnUrl = currentUrl, ownerId = Model.OwnerId })" class="text-decoration-none">
 					<strong>@task.Title</strong> - @task.Status
 					<br />
 					<small>Deadline: @task.DueDate.ToString()</small>

@@ -1,6 +1,6 @@
 namespace TodoListApp.WebApp.ViewModels;
 
-public class TagDetailsViewModel
+public class TagDetailsViewModel : BaseViewModel
 {
     public TagViewModel Tag { get; set; } = null!;
 

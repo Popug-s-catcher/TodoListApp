@@ -8,8 +8,12 @@ using TodoListApp.WebApp.ViewModels;
 namespace TodoListApp.WebApp.Controllers;
 
 [Route("TaskItem")]
-public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApiService taskItemApiService)
-    : Controller
+public class TaskItemController(
+    ILogger<TaskItemController> logger,
+    ITaskItemApiService taskItemApiService,
+    ICurrentUserService currentUserService,
+    ITodoListApiService todoListApiService)
+    : BaseController(currentUserService)
 {
     private const string FormConst = "TaskItemForm";
     private const string SuccessMessage = "SuccessMessage";
@@ -58,7 +62,7 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
             }
 
             this.ViewBag.ReturnUrl = returnUrl;
-            return this.View("TaskDetails", model);
+            return this.ViewWithUser("TaskDetails", model);
         }
         catch (Exception ex)
         {
@@ -237,5 +241,17 @@ public class TaskItemController(ILogger<TaskItemController> logger, ITaskItemApi
         {
             return this.RedirectToAction("Index", "Home", new { view = "AssignedTasks" });
         }
+    }
+
+    private async Task<bool> IsCurrentUserOwnerOfTaskAsync(int taskId)
+    {
+        var task = await this.taskItemApiService.GetByIdAsync(taskId);
+        if (task == null)
+        {
+            return false;
+        }
+
+        var todoList = await todoListApiService.GetByIdAsync(task.TodoListId);
+        return todoList?.OwnerId == this.currentUserService.GetCurrentUserId();
     }
 }

@@ -4,7 +4,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <NoWarn>SA1200,IDE0058,CA1031,SA1124</NoWarn>
+    <NoWarn>SA1200,IDE0058,CA1031,SA1124,SA1401</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

@@ -2,7 +2,6 @@ namespace TodoListApp.WebApp.Services.Validation;
 
 public class TodoListApiException : Exception
 {
-
     public TodoListApiException()
     {
     }
@@ -17,7 +16,13 @@ public class TodoListApiException : Exception
     {
     }
 
-    public TodoListApiException(string message, int statusCode = 500, Exception? innerException = null)
+    public TodoListApiException(string message, int statusCode)
+        : base(message)
+    {
+        this.StatusCode = statusCode;
+    }
+
+    public TodoListApiException(string message, int statusCode, Exception innerException)
         : base(message, innerException)
     {
         this.StatusCode = statusCode;

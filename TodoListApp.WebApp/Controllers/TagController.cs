@@ -7,8 +7,8 @@ using TodoListApp.WebApp.ViewModels;
 namespace TodoListApp.WebApp.Controllers;
 
 [Route("Tag")]
-public class TagController(ITagApiService tagApiService, ITaskItemApiService taskApiService)
-    : Controller
+public class TagController(ITagApiService tagApiService, ITaskItemApiService taskApiService, ICurrentUserService currentUserService)
+    : BaseController(currentUserService)
 {
     private const string FormView = "TagForm";
     private const string DetailsView = "TagDetails";
@@ -33,7 +33,7 @@ public class TagController(ITagApiService tagApiService, ITaskItemApiService tas
                 return this.NotFound();
             }
 
-            var userId = HomeController.UserId;
+            var userId = this.currentUserService.GetCurrentUserId();
             var tasks = await taskApiService.GetTasksByTagAsync(userId, id);
             var taskViewModels = tasks.Adapt<List<TaskItemViewModel>>();
 
@@ -42,7 +42,7 @@ public class TagController(ITagApiService tagApiService, ITaskItemApiService tas
                 Tag = tag.Adapt<TagViewModel>(),
                 Tasks = taskViewModels,
             };
-            return this.View(DetailsView, model);
+            return this.ViewWithUser(DetailsView, model);
         }
         catch
         {
@@ -52,7 +52,7 @@ public class TagController(ITagApiService tagApiService, ITaskItemApiService tas
     }
 
     [HttpGet("Create")]
-    public IActionResult Create() => this.View(FormView, new TagViewModel());
+    public IActionResult Create() => this.ViewWithUser(FormView, new TagViewModel());
 
     [HttpPost("Create")]
     [ValidateAntiForgeryToken]
@@ -90,7 +90,7 @@ public class TagController(ITagApiService tagApiService, ITaskItemApiService tas
             return this.NotFound();
         }
 
-        return this.View(FormView, tag.Adapt<TagViewModel>());
+        return this.ViewWithUser(FormView, tag.Adapt<TagViewModel>());
     }
 
     [HttpPost("Edit/{id:int}")]

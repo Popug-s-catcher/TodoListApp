@@ -10,6 +10,9 @@ namespace TodoListApp.WebApp.Services.Implementations;
 public class TaskItemApiService(IHttpClientFactory factory)
     : ITaskItemApiService
 {
+    private const string RetrieveFault = "Failed to retrieve tasks from the API.";
+    private const string RequestCanceled = "The request to retrieve tasks was canceled or timed out.";
+    private const string UnexpectedError = "An unexpected error occurred while retrieving tasks.";
     private readonly HttpClient httpClient = factory.CreateClient("TodoApi");
 
     public async Task<IEnumerable<TaskItemDto>> GetAllAsync()
@@ -21,15 +24,15 @@ public class TaskItemApiService(IHttpClientFactory factory)
         }
         catch (HttpRequestException ex)
         {
-            throw new TodoListApiException("Failed to retrieve tasks from the API.", (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
+            throw new TodoListApiException(RetrieveFault, (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
         }
         catch (TaskCanceledException ex)
         {
-            throw new TodoListApiException("The request to retrieve tasks was canceled or timed out.", 408, ex);
+            throw new TodoListApiException(RequestCanceled, 408, ex);
         }
         catch (Exception ex)
         {
-            throw new TodoListApiException("An unexpected error occurred while retrieving tasks.", 500, ex);
+            throw new TodoListApiException(UnexpectedError, 500, ex);
         }
     }
 
@@ -47,15 +50,15 @@ public class TaskItemApiService(IHttpClientFactory factory)
         }
         catch (HttpRequestException ex)
         {
-            throw new TodoListApiException("Failed to retrieve tasks from the API.", (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
+            throw new TodoListApiException(RetrieveFault, (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
         }
         catch (TaskCanceledException ex)
         {
-            throw new TodoListApiException("The request to retrieve tasks was canceled or timed out.", 408, ex);
+            throw new TodoListApiException(RequestCanceled, 408, ex);
         }
         catch (Exception ex)
         {
-            throw new TodoListApiException("An unexpected error occurred while retrieving tasks.", 500, ex);
+            throw new TodoListApiException(UnexpectedError, 500, ex);
         }
     }
 
@@ -111,9 +114,24 @@ public class TaskItemApiService(IHttpClientFactory factory)
 
     public async Task<IEnumerable<TaskItemDto>> GetTasksByTagAsync(int userId, int tagId)
     {
-        var tasks = await this.httpClient.GetFromJsonAsync<IEnumerable<TaskItemWebApiModel>>($"api/task/user/{userId}/tag/{tagId}");
-        return tasks?.Adapt<IEnumerable<TaskItemDto>>() ??
-            [];
+        try
+        {
+            var tasks = await this.httpClient.GetFromJsonAsync<IEnumerable<TaskItemWebApiModel>>($"api/task/user/{userId}/tag/{tagId}");
+            return tasks?.Adapt<IEnumerable<TaskItemDto>>() ??
+                [];
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new TodoListApiException(RetrieveFault, (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
+        }
+        catch (TaskCanceledException ex)
+        {
+            throw new TodoListApiException(RequestCanceled, 408, ex);
+        }
+        catch (Exception ex)
+        {
+            throw new TodoListApiException(UnexpectedError, 500, ex);
+        }
     }
 
     public async Task<TaskItemDto> GetByIdAsync(int id)
@@ -125,15 +143,15 @@ public class TaskItemApiService(IHttpClientFactory factory)
         }
         catch (HttpRequestException ex)
         {
-            throw new TodoListApiException("Failed to retrieve tasks from the API.", (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
+            throw new TodoListApiException(RetrieveFault, (int)(ex.StatusCode ?? HttpStatusCode.InternalServerError), ex);
         }
         catch (TaskCanceledException ex)
         {
-            throw new TodoListApiException("The request to retrieve tasks was canceled or timed out.", 408, ex);
+            throw new TodoListApiException(RequestCanceled, 408, ex);
         }
         catch (Exception ex)
         {
-            throw new TodoListApiException("An unexpected error occurred while retrieving tasks.", 500, ex);
+            throw new TodoListApiException(UnexpectedError, 500, ex);
         }
     }
 
