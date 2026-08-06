@@ -12,9 +12,13 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 
 builder.Services.AddDbContext<TodoListDbContext>(opts =>
 {
-    opts.UseSqlServer(
-    builder.Configuration["ConnectionStrings:TodoListConnectionSQLServer"]
-    ?? "Server=(localdb)\\MSSQLLocalDB;Database=TodoListDb;MultipleActiveResultSets=true");
+    //opts.UseSqlServer(
+    //builder.Configuration["ConnectionStrings:TodoListConnectionSQLServer"]
+    //?? "Server=(localdb)\\MSSQLLocalDB;Database=TodoListDb;MultipleActiveResultSets=true");
+
+    opts.UseSqlite(
+    builder.Configuration["ConnectionStrings:TodoListConnectionSQLite"]
+    ?? "Data Source=todolist.db");
 });
 
 builder.Services.AddScoped<DataSeeder>();
